@@ -314,7 +314,9 @@ input[type=color]{width:28px;height:22px;border:none;border-radius:var(--r);curs
 /* The cones and the colour wheel sit on one dark tile in both themes, so the colours of the map are read on the
    same ground whatever the page is. */
 #ci-figure{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:#12172a;border-radius:var(--r2);padding:8px;margin:8px 0}
+#ci-cone-wrap{position:relative;width:420px;max-width:100%;height:300px}
 #ci-cone-canvas{width:420px;max-width:100%;height:300px;touch-action:none;cursor:grab;display:block}
+.ci-axis-label{position:absolute;top:0;left:0;font-size:11px;font-weight:600;pointer-events:none;white-space:nowrap;text-shadow:0 0 3px #12172a,0 0 3px #12172a}
 #ci-wheel{display:flex;flex-direction:column;align-items:center;gap:4px;color:#b0bcd0;font-size:10px}
 #ci-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px}
 #ci-table td{padding:2px 6px;border-bottom:1px solid var(--border);vertical-align:top}
@@ -386,7 +388,7 @@ input[type=color]{width:28px;height:22px;border:none;border-radius:var(--r);curs
   </button>
   <input type="file" id="state-input">
   <button class="btn" id="btn-ci" type="button" title="This file has no gradient-difference or coupling data." disabled>
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2l6 6-6 6M14 2L8 8l6 6"/></svg><span class="btn-label">Conical intersection</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="1.75"/><path d="M5 6l7 6 7-6M5 18l7-6 7 6M5 18A7 1.75 0 0 0 19 18"/></svg><span class="btn-label">Conical intersection</span>
   </button>
   <div class="spacer"></div>
   <span id="file-name" style="font-family:var(--mono);font-size:11px;color:var(--txt3);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
@@ -624,10 +626,23 @@ input[type=color]{width:28px;height:22px;border:none;border-radius:var(--r);curs
     <h3><span style="flex:1">Conical intersection</span><button type="button" class="btn" id="ci-close" title="Close (Esc)">✕ Close</button></h3>
     <div id="ci-status" class="plot-msg"></div>
     <div id="ci-figure">
-      <canvas id="ci-cone-canvas" width="420" height="300"></canvas>
+      <div id="ci-cone-wrap"><canvas id="ci-cone-canvas" width="420" height="300"></canvas></div>
       <div id="ci-wheel"></div>
     </div>
     <div class="chk-row" id="ci-plane-row"><input type="checkbox" id="ci-plane-chk" checked><label for="ci-plane-chk">Branching plane (the grid at the intersection energy)</label></div>
+    <div class="chk-row" id="ci-axes-row"><input type="checkbox" id="ci-axes-chk" checked><label for="ci-axes-chk">Branching axes: x (from g) and y (from h)</label></div>
+    <div class="chk-row" id="ci-exits-row"><input type="checkbox" id="ci-exits-chk" checked><label for="ci-exits-chk">Likely exit directions (steepest descent of the lower sheet)</label></div>
+    <div class="field" id="ci-scheme-row"><label for="ci-scheme-sel">Colours of the mixing angle</label>
+      <select id="ci-scheme-sel">
+        <option value="rainbow">Rainbow (cyclic)</option>
+        <option value="blue-orange">Blue / orange</option>
+        <option value="purple-green">Purple / green</option>
+        <option value="red-teal">Red / teal</option>
+        <option value="custom">Your own pair</option>
+      </select>
+      <span id="ci-scheme-own" style="display:none"><label for="ci-scheme-a">A (angle 0)</label> <input type="color" id="ci-scheme-a" value="#3a7bd5"> <label for="ci-scheme-b">B (angle π/2)</label> <input type="color" id="ci-scheme-b" value="#f5a142"></span>
+    </div>
+    <p class="hint" id="ci-exit-note"></p>
     <p class="hint" id="ci-fig-hint">Upper and lower sheet over the branching plane (x is g, y is h), coloured by the mixing angle. Drag to turn. The wheel shows the colour of each mixing angle; A and B in white are the wave functions at heading 0, in red those of this solution.</p>
     <table id="ci-table"><tbody></tbody></table>
     <div id="ci-copy-row"><button class="btn" id="btn-ci-copy" type="button" disabled>Copy results as text</button><button class="btn" id="btn-ci-cones-png" type="button" disabled>Cones PNG</button></div>
@@ -746,7 +761,7 @@ function applyFileInputAccept(inputId, acceptString) {
 // v0.70: the Path display opens enlarged when it is clicked away from its line, like the energy, gradient, step and measurement plots.
 // v0.71: a simulated infrared spectrum in a window opened from the Vibrations section, with the molar absorption coefficient, exports and a click on a peak that animates its mode.
 // v0.83: an info button next to Theme opens the shared how-to-cite window; the two vector SVG descriptions add the DOI line while a reference has one.
-const PATHVIBVIZ_VERSION = 'v0.84';
+const PATHVIBVIZ_VERSION = 'v0.86';
 
 //@@OPAL-SHARED:BEGIN citation@@
 const CITE = (() => {
@@ -1085,6 +1100,8 @@ let _ci = null;
 let ciArrows = [], ciArrowsFor = null, ciArrowsMode = -1;
 let CIW = null;
 let ciPlaneOn = true;   // the checkered branching plane in the cone view: shown unless the user turns it off
+let ciAxesOn = true, ciExitsOn = true;   // the two branching-plane arrows and the exit arrows of the cone view; both saved in the View State
+let ciScheme = { name: 'rainbow', a: '#3a7bd5', b: '#f5a142' };   // the colour scheme of the mixing angle; saved in the View State
 
 // The GIF recording. gifRecording is set while frames are drawn and encoded; the resize handler
 // stands still then, and the list and sliders of the vibrations are locked. _gifWorkerURL is the
@@ -4749,6 +4766,16 @@ const CI_HEADINGS = 360;                      // headings round the circle at wh
 const CI_CONE_RMAX = 1.25, CI_CONE_NR = 20, CI_CONE_NA = 36;   // the cones: radius reached, rings, spokes
 const CI_PLANE_N = 8;                         // squares along each side of the checkered branching plane (the lines are one more in each direction)
 const CI_PLANE_RGB = { dark: 0x7d8bb0, light: 0xcfd6e8 };   // line colour on the dark and on the light theme; the cone tile is dark in both, so both read on it
+const CI_CONE_CAM = [3.6, -3.6, 2.4], CI_CONE_FOV = 38;   // the camera of the cone view: its position (z up, looking at the origin) and its vertical field of view in degrees
+const CI_AXIS_FRAC = 0.9;                    // the longer branching-plane arrow in the cone view reaches this share of the cone radius; the other is shorter in proportion to its vector
+const CI_EXIT_FRAC = 0.9;                     // an exit arrow in the cone view reaches this share of the cone radius, measured in the branching plane
+const CI_ARROW_RADIUS = 0.018;                // the shaft radius of those arrows, in the cone view's units (the cone radius is 1.25)
+const CI_ARROW_HEAD = 0.25;                   // the head is this share of an arrow's length, at most
+const CI_AXIS_RGB = { x: 0x3498db, y: 0xe94560 };   // the blue of g and the red of h, as on the molecule
+const CI_EXIT_RGB = 0xffffff;                 // exit arrows: white, which reads on every colour scheme of the sheets
+const CI_EXIT_SCAN = 3600;                    // headings scanned for the minima of the lower sheet's slope
+const CI_SCHEMES = { 'blue-orange': ['#3a7bd5', '#f5a142'], 'purple-green': ['#9b59d0', '#4cc36b'], 'red-teal': ['#e5484d', '#20b2aa'] };   // two-colour schemes of the mixing angle: colour A at angle 0, colour B at pi/2
+const CI_CUSTOM_PAIR = ['#3a7bd5', '#f5a142'];      // the starting colours of "your own pair"
 const CI_ARROW_LEN = 1.0;                     // Å, the longest arrow of g or h on the molecule
 const CI_ARROW_MIN = 0.05;                    // an arrow shorter than this share of the longest is not drawn
 const VIB_ARROW_LEN = 1.0;                    // Å, the longest arrow of a vibrational mode on the molecule
@@ -4881,13 +4908,14 @@ function ciCurves(r, n, closed) {
 // The colour wheel as SVG: the map round the circle (the colour at heading φ is that of the mixing angle φ), the two
 // wave functions at heading 0 as black arrows A and B, and those of this solution as arrows of the accent colour.
 // One wedge per degree. Drawn on the dark tile of the window, in the colours of the cones.
-function ciWheelSVG(res, size) {
+function ciWheelSVG(res, size, scheme) {
   const S = size || 160, c = S / 2, r1 = S * 0.46, r0 = S * 0.34, rIn = S * 0.28;
   const pt = (rad, a) => (c + rad * Math.cos(a)).toFixed(2) + ',' + (c - rad * Math.sin(a)).toFixed(2);
   let svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + S + ' ' + S + '" width="' + S + '" height="' + S + '" role="img" aria-label="Colour wheel of the mixing angle">';
   for (let d = 0; d < 360; d++) {
     const a0 = d * Math.PI / 180, a1 = (d + 1) * Math.PI / 180;
-    svg += '<path d="M' + pt(r0, a0) + 'L' + pt(r1, a0) + 'L' + pt(r1, a1) + 'L' + pt(r0, a1) + 'Z" fill="' + ciColour((d + 0.5) * Math.PI / 180).hex + '" stroke="' + ciColour((d + 0.5) * Math.PI / 180).hex + '" stroke-width="0.4"/>';
+    const hexNow = ciSchemeColour((d + 0.5) * Math.PI / 180, scheme).hex;
+    svg += '<path d="M' + pt(r0, a0) + 'L' + pt(r1, a0) + 'L' + pt(r1, a1) + 'L' + pt(r0, a1) + 'Z" fill="' + hexNow + '" stroke="' + hexNow + '" stroke-width="0.4"/>';
   }
   const arrow = (a, colour, label) => '<line x1="' + c + '" y1="' + c + '" x2="' + pt(rIn, a).split(',')[0] + '" y2="' + pt(rIn, a).split(',')[1] + '" stroke="' + colour + '" stroke-width="2"/>' +
     '<text x="' + pt(rIn * 0.62, a + 0.22).split(',')[0] + '" y="' + pt(rIn * 0.62, a + 0.22).split(',')[1] + '" font-size="' + (S * 0.075).toFixed(1) + '" fill="' + colour + '" text-anchor="middle" dominant-baseline="middle" font-family="system-ui,sans-serif">' + label + '</text>';
@@ -4956,6 +4984,122 @@ function ciPlaneLines(n, half) {
 
 // The colour of those lines for the theme now in force.
 function ciPlaneColour(light) { return light ? CI_PLANE_RGB.light : CI_PLANE_RGB.dark; }
+
+// ── the branching axes, the exit directions and the colour schemes of the cone view ──
+// The lengths of the two branching-plane arrows (the axes x and y after the orthogonalising rotation), proportional to the lengths
+// of the vectors g and h; the longer is CI_AXIS_FRAC of the cone radius.
+function ciAxisLengths(res) {
+  const lg = Math.sqrt(ciDot(res.g, res.g)), lh = Math.sqrt(ciDot(res.h, res.h)), big = Math.max(lg, lh);
+  const full = CI_AXIS_FRAC * CI_CONE_RMAX;
+  return { x: full * lg / big, y: full * lh / big };
+}
+
+// The radial slope of the lower sheet at heading t: the average gradient minus half the difference (the "Lower sheet" curve of the plot).
+function ciLowerSlope(r, t) { return r.delta * r.sigma * Math.cos(t - r.theta) - r.delta * Math.sqrt(1 + r.Delta * Math.cos(2 * t)); }
+
+// The headings at which the lower sheet's slope has a local minimum, the steepest descents round the tip, each with its slope,
+// lowest first. A circle of CI_EXIT_SCAN headings is scanned and each minimum refined by a parabola through its three points. A sheet
+// whose slope is the same at every heading (nothing to tell the headings apart) gives none.
+function ciExitDirections(r) {
+  const n = CI_EXIT_SCAN, f = new Float64Array(n);
+  let lo = Infinity, hi = -Infinity, big = 0;
+  for (let k = 0; k < n; k++) { f[k] = ciLowerSlope(r, 2 * Math.PI * k / n); lo = Math.min(lo, f[k]); hi = Math.max(hi, f[k]); big = Math.max(big, Math.abs(f[k])); }
+  if (!(hi - lo > 1e-12 * Math.max(big, r.delta))) return [];
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    const a = f[(k + n - 1) % n], b = f[k], c = f[(k + 1) % n];
+    if (!(b < a && b <= c)) continue;
+    const den = a - 2 * b + c, off = den !== 0 ? 0.5 * (a - c) / den : 0;
+    const t = ciMod2Pi(2 * Math.PI * (k + off) / n);
+    out.push({ heading: t, slope: ciLowerSlope(r, t) });
+  }
+  return out.sort((p, q) => p.slope - q.slope);
+}
+
+// What the window says about the exit directions, and whether it draws them: the number the type implies (one for single-path, two
+// for bifurcating, none claimed when the asymmetry is zero and the type is not defined) against the number found.
+function ciExitReport(r) {
+  const found = ciExitDirections(r);
+  const expected = r.bifurcating === null ? null : (r.bifurcating ? 2 : 1);
+  const deg = v => (v * 180 / Math.PI).toFixed(1) + '°';
+  if (expected !== null && found.length !== expected) {
+    return { draw: false, found, expected, text: 'The lower sheet\'s slope has ' + found.length + ' steepest-descent direction' + (found.length === 1 ? '' : 's') + ', but the type above (' + r.type + ') implies ' + expected + '; no exit arrow is drawn, so as not to show a guess.' };
+  }
+  if (!found.length) return { draw: false, found, expected, text: 'The lower sheet has the same slope at every heading, so it has no preferred exit direction and no arrow is drawn.' };
+  return { draw: true, found, expected, text: 'Likely exit' + (found.length === 1 ? '' : 's') + ' (steepest descent of the lower sheet, heading in the branching plane from +x): ' + found.map(m => deg(m.heading) + ', slope ' + ciFmtE(m.slope) + ' Eh/a₀').join('; ') + '.' };
+}
+
+// The positions and the triangles of an arrow from p0 to p1: a shaft of eight sides and a cone head, in the one list, whose last
+// vertex is the tip. Built by hand from the end points, so no rotation of the object is needed and the tip can be read back.
+function ciArrowGeometry(p0, p1, radius) {
+  const d = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], L = Math.sqrt(ciDot(d, d));
+  const u = d.map(v => v / L);
+  const seed = Math.abs(u[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+  let e1 = [u[1] * seed[2] - u[2] * seed[1], u[2] * seed[0] - u[0] * seed[2], u[0] * seed[1] - u[1] * seed[0]];
+  const l1 = Math.sqrt(ciDot(e1, e1)); e1 = e1.map(v => v / l1);
+  const e2 = [u[1] * e1[2] - u[2] * e1[1], u[2] * e1[0] - u[0] * e1[2], u[0] * e1[1] - u[1] * e1[0]];
+  const SEG = 8, hl = Math.min(CI_ARROW_HEAD * L, 6 * radius * 2.4), sl = L - hl;
+  const pos = [], idx = [];
+  const ring = (t, rad) => { for (let k = 0; k < SEG; k++) { const a = 2 * Math.PI * k / SEG; pos.push(p0[0] + u[0] * t + rad * (Math.cos(a) * e1[0] + Math.sin(a) * e2[0]), p0[1] + u[1] * t + rad * (Math.cos(a) * e1[1] + Math.sin(a) * e2[1]), p0[2] + u[2] * t + rad * (Math.cos(a) * e1[2] + Math.sin(a) * e2[2])); } };
+  ring(0, radius); ring(sl, radius); ring(sl, 2.4 * radius);
+  for (let k = 0; k < SEG; k++) { const j = (k + 1) % SEG; idx.push(k, SEG + k, j, j, SEG + k, SEG + j); }                       // the shaft
+  for (let k = 0; k < SEG; k++) { const j = (k + 1) % SEG; idx.push(SEG + k, 2 * SEG + k, SEG + j, SEG + j, 2 * SEG + k, 2 * SEG + j); }   // the ring under the head
+  pos.push(p1[0], p1[1], p1[2]);
+  const tip = 3 * SEG;
+  for (let k = 0; k < SEG; k++) idx.push(2 * SEG + k, 2 * SEG + (k + 1) % SEG, tip);                                          // the head
+  return { positions: pos, index: idx, tip: [p1[0], p1[1], p1[2]] };
+}
+
+// Where a point of the cones' group lands in the picture, as shares of its width and height from the top left corner. The group is
+// turned by tilt about x and by spin about z (the drag's two angles), the camera looks at the origin from CI_CONE_CAM with z up. Plain
+// arithmetic, so a label can be placed without the 3D library and the placement can be checked on paper.
+function ciProjectTip(tip, spin, tilt, aspect) {
+  const cz = Math.cos(spin), sz = Math.sin(spin), cx = Math.cos(tilt), sx = Math.sin(tilt);
+  const a = [cz * tip[0] - sz * tip[1], sz * tip[0] + cz * tip[1], tip[2]];                 // turned about z
+  const w = [a[0], cx * a[1] - sx * a[2], sx * a[1] + cx * a[2]];                           // then about x
+  const cam = CI_CONE_CAM, dist = Math.sqrt(ciDot(cam, cam));
+  const f = cam.map(v => -v / dist);                                                       // forward
+  let r = [f[1], -f[0], 0];                                                                // forward x up(0,0,1)
+  const lr = Math.sqrt(ciDot(r, r)); r = r.map(v => v / lr);
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];   // right x forward
+  const d = [w[0] - cam[0], w[1] - cam[1], w[2] - cam[2]];
+  const depth = ciDot(d, f), t = Math.tan(CI_CONE_FOV * Math.PI / 360);
+  return { x: ciDot(d, r) / (depth * t * aspect) * 0.5 + 0.5, y: -ciDot(d, u) / (depth * t) * 0.5 + 0.5 };
+}
+
+// ── colour schemes of the mixing angle ──
+function ciHexOk(s) { return typeof s === 'string' && /^#[0-9a-fA-F]{6}$/.test(s); }
+function ciSrgbToLin(v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+function ciLinToSrgb(v) { const c = Math.min(1, Math.max(0, v)); return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; }
+function ciHexBytes(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+
+// The two colours of a scheme, or null for the rainbow. A preset gives its pair; "custom" gives the pair the scheme holds.
+function ciSchemePair(s) {
+  if (!s || s.name === 'rainbow') return null;
+  if (s.name === 'custom') return [ciHexOk(s.a) ? s.a : CI_CUSTOM_PAIR[0], ciHexOk(s.b) ? s.b : CI_CUSTOM_PAIR[1]];
+  return CI_SCHEMES[s.name] || null;
+}
+
+// The colour of a mixing angle under a scheme. The rainbow is the map of ciColour. A pair runs from colour A at angle 0 through
+// colour B at pi/2 back to colour A at pi (the angle only matters modulo pi), the mix taken in linear light with a weight that
+// is zero at 0 and at pi, one at pi/2, and smooth at all three, so the circle has no jump.
+function ciSchemeColour(alpha, s) {
+  const pr = ciSchemePair(s);
+  if (!pr) return ciColour(alpha);
+  const t = (((alpha % Math.PI) + Math.PI) % Math.PI) / Math.PI;
+  const w = (1 - Math.cos(2 * Math.PI * t)) / 2;
+  const A = ciHexBytes(pr[0]).map(v => ciSrgbToLin(v / 255)), B = ciHexBytes(pr[1]).map(v => ciSrgbToLin(v / 255));
+  const bytes = A.map((a, i) => Math.round(ciLinToSrgb(a + (B[i] - a) * w) * 255));
+  const hex = '#' + bytes.map(v => (v < 16 ? '0' : '') + v.toString(16)).join('');
+  return { w, bytes, hex, clipped: false };
+}
+
+// A scheme read from a saved state: only a known name and well-formed colours are taken, anything else gives the rainbow.
+function ciSchemeClean(s) {
+  const name = s && typeof s.name === 'string' ? s.name : 'rainbow';
+  const known = name === 'rainbow' || name === 'custom' || Object.prototype.hasOwnProperty.call(CI_SCHEMES, name);
+  return { name: known ? name : 'rainbow', a: s && ciHexOk(s.a) ? s.a.toLowerCase() : CI_CUSTOM_PAIR[0], b: s && ciHexOk(s.b) ? s.b.toLowerCase() : CI_CUSTOM_PAIR[1] };
+}
 
 // A number as OpenMolcas prints it in its log: five decimals and a two-digit exponent.
 function ciFmtE(v) {
@@ -6659,7 +6803,10 @@ function renderCIWindow() {
   CI_ID('ci-fig-hint').style.display = full ? '' : 'none';
   CI_ID('ci-plane-row').style.display = full ? '' : 'none';
   CI_ID('ci-plane-chk').checked = ciPlaneOn;
-  CI_ID('ci-wheel').innerHTML = full ? ciWheelSVG(a.res, 160) + '<span>mixing angle</span>' : '';
+  ['ci-axes-row', 'ci-exits-row', 'ci-scheme-row'].forEach(id => { CI_ID(id).style.display = full ? '' : 'none'; });
+  ciSyncControls();
+  CI_ID('ci-exit-note').textContent = full ? ciExitReport(a.res).text : '';
+  CI_ID('ci-wheel').innerHTML = full ? ciWheelSVG(a.res, 160, ciScheme) + '<span>mixing angle</span>' : '';
   CI_ID('ci-cite').textContent = full ? 'Characterisation after ' + CI_CITATION + '. The mixing angle is the log\'s: the heading and the direction of h are those OpenMolcas prints as the arbitrary values for this solution.' : '';
   ['btn-ci-copy'].forEach(id => { CI_ID(id).disabled = false; });
   if (full) ciConeStart();
@@ -6689,9 +6836,9 @@ function ciConeStart() {
   rd.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   rd.setSize(w, h, false);
   const sc = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(38, w / h, 0.1, 50);
+  const cam = new THREE.PerspectiveCamera(CI_CONE_FOV, w / h, 0.1, 50);
   cam.up.set(0, 0, 1);
-  cam.position.set(3.6, -3.6, 2.4);
+  cam.position.set(CI_CONE_CAM[0], CI_CONE_CAM[1], CI_CONE_CAM[2]);
   cam.lookAt(new THREE.Vector3(0, 0, 0));
   const grp = new THREE.Group();
   sc.add(grp);
@@ -6711,7 +6858,7 @@ function ciConeStart() {
     const pos = new Float32Array(3 * grid.x.length), col = new Float32Array(3 * grid.x.length);
     for (let k = 0; k < grid.x.length; k++) {
       pos[3 * k] = grid.x[k]; pos[3 * k + 1] = grid.y[k]; pos[3 * k + 2] = grid[pair[0]][k] * zs;
-      const b = ciColour(grid[pair[1]][k]).bytes;
+      const b = ciSchemeColour(grid[pair[1]][k], ciScheme).bytes;
       col[3 * k] = b[0] / 255; col[3 * k + 1] = b[1] / 255; col[3 * k + 2] = b[2] / 255;
     }
     const geo = new THREE.BufferGeometry();
@@ -6720,6 +6867,7 @@ function ciConeStart() {
     geo.setIndex(new THREE.BufferAttribute(index, 1));
     grp.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
   });
+  const sheets = [grp.children[0], grp.children[1]];
   // The branching plane: opaque thin lines, tested against the depth of the sheets and writing their own, so a sheet in front
   // hides the line behind it and a line never hides a sheet; there is nothing transparent to order. Part of the group, so it
   // turns with the sheets and is given back with them.
@@ -6728,13 +6876,115 @@ function ciConeStart() {
   const plane = new THREE.LineSegments(pl, new THREE.LineBasicMaterial({ color: ciPlaneColour(!!(window.OPAL_THEME && window.OPAL_THEME.isLight())), transparent: false, depthTest: true, depthWrite: true }));
   plane.visible = ciPlaneOn;
   grp.add(plane);
-  CIW.cone = { renderer: rd, scene: sc, camera: cam, grp, plane, spin: 0.6, tilt: 0, last: null };
+  // The branching axes and the exit arrows: each set in a group of its own, so a checkbox shows or hides it whole, and both in the
+  // cones' group, so they turn with the sheets and are given back with them. Built from end points, so no rotation is needed.
+  const mkArrow = (to, rgb) => {
+    const ar = ciArrowGeometry([0, 0, 0], to, CI_ARROW_RADIUS);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ar.positions), 3));
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(ar.index), 1));
+    return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: rgb, side: THREE.DoubleSide }));
+  };
+  const axes = new THREE.Group(), exits = new THREE.Group();
+  const ln = ciAxisLengths(a.res);
+  axes.add(mkArrow([ln.x, 0, 0], CI_AXIS_RGB.x));
+  axes.add(mkArrow([0, ln.y, 0], CI_AXIS_RGB.y));
+  const rep = ciExitReport(a.res);
+  if (rep.draw) rep.found.forEach(m => {
+    const rr = CI_EXIT_FRAC * CI_CONE_RMAX;
+    exits.add(mkArrow([rr * Math.cos(m.heading), rr * Math.sin(m.heading), rr * ciLowerSlope(a.res, m.heading) * zs], CI_EXIT_RGB));
+  });
+  axes.visible = ciAxesOn; exits.visible = ciExitsOn;
+  grp.add(axes); grp.add(exits);
+  // The names of the two axes, as text over the picture at the arrow tips; the canvas's wrapper holds them and they take no pointer.
+  const wrap = CI_ID('ci-cone-wrap');
+  Array.from(wrap.querySelectorAll('.ci-axis-label')).forEach(n => wrap.removeChild(n));
+  const labels = [['x (from g)', [ln.x, 0, 0], CI_AXIS_RGB.x], ['y (from h)', [0, ln.y, 0], CI_AXIS_RGB.y]].map(item => {
+    const el = document.createElement('span');
+    el.className = 'ci-axis-label';
+    el.textContent = item[0];
+    el.style.color = '#' + ('000000' + item[2].toString(16)).slice(-6);
+    el.style.display = ciAxesOn ? '' : 'none';
+    wrap.appendChild(el);
+    return { el, tip: item[1] };
+  });
+  CIW.cone = { renderer: rd, scene: sc, camera: cam, grp, plane, axes, exits, sheets, grid, labels, w, h, spin: 0.6, tilt: 0, last: null };
   grp.rotation.z = CIW.cone.spin;
   ciConeRender();
 }
 
 function ciConeRender() {
-  if (CIW && CIW.cone) CIW.cone.renderer.render(CIW.cone.scene, CIW.cone.camera);
+  if (!CIW || !CIW.cone) return;
+  CIW.cone.renderer.render(CIW.cone.scene, CIW.cone.camera);
+  ciLabelsPlace();
+}
+
+// Put each axis name at the projected tip of its arrow. Needs the world matrices that the render has just made.
+function ciLabelsPlace() {
+  const c = CIW && CIW.cone;
+  if (!c || !c.labels) return;
+  c.labels.forEach(L => {
+    const p = ciProjectTip(L.tip, c.spin, c.tilt, c.w / c.h);
+    L.el.style.transform = 'translate(' + Math.round(p.x * c.w + 4) + 'px,' + Math.round(p.y * c.h - 6) + 'px)';
+  });
+}
+
+// The toggles of the axes and the exit arrows, like the plane's: held while the page is open and saved in the View State.
+function ciAxesShow(on) {
+  ciAxesOn = !!on;
+  const c = CIW && CIW.cone;
+  if (c) { c.axes.visible = ciAxesOn; c.labels.forEach(L => { L.el.style.display = ciAxesOn ? '' : 'none'; }); ciConeRender(); }
+}
+function ciExitsShow(on) {
+  ciExitsOn = !!on;
+  if (CIW && CIW.cone) { CIW.cone.exits.visible = ciExitsOn; ciConeRender(); }
+}
+
+// Colour every sheet vertex again under the scheme now chosen, and the wheel with it.
+function ciSchemeApply() {
+  const c = CIW && CIW.cone;
+  if (c) {
+    [['alphaUpper', 0], ['alphaLower', 1]].forEach(pair => {
+      const attr = c.sheets[pair[1]].geometry.getAttribute('color'), arr = attr.array;
+      for (let k = 0; k < c.grid.x.length; k++) {
+        const b = ciSchemeColour(c.grid[pair[0]][k], ciScheme).bytes;
+        arr[3 * k] = b[0] / 255; arr[3 * k + 1] = b[1] / 255; arr[3 * k + 2] = b[2] / 255;
+      }
+      attr.needsUpdate = true;
+    });
+  }
+  if (CIW && _ci && _ci.res) CI_ID('ci-wheel').innerHTML = ciWheelSVG(_ci.res, 160, ciScheme) + '<span>mixing angle</span>';
+  ciConeRender();
+}
+
+// The boxes and the pickers show the state the page holds (after a window opens, and after a saved state is put back).
+function ciSyncControls() {
+  CI_ID('ci-axes-chk').checked = ciAxesOn;
+  CI_ID('ci-exits-chk').checked = ciExitsOn;
+  CI_ID('ci-scheme-sel').value = ciScheme.name;
+  CI_ID('ci-scheme-a').value = ciScheme.a;
+  CI_ID('ci-scheme-b').value = ciScheme.b;
+  CI_ID('ci-scheme-own').style.display = ciScheme.name === 'custom' ? '' : 'none';
+}
+
+// A choice in the scheme list or in one of the two pickers.
+function ciSchemeChoose() {
+  const name = CI_ID('ci-scheme-sel').value;
+  ciScheme = ciSchemeClean({ name, a: CI_ID('ci-scheme-a').value, b: CI_ID('ci-scheme-b').value });
+  CI_ID('ci-scheme-own').style.display = ciScheme.name === 'custom' ? '' : 'none';
+  ciSchemeApply();
+}
+
+// The part of the View State that belongs to the cone window, and its restoring. A false or an unknown value is taken as it
+// stands: only a value that is not a boolean, or not a known scheme, is left at what the page holds.
+function ciStateOut() { return { axes: ciAxesOn, exits: ciExitsOn, scheme: { name: ciScheme.name, a: ciScheme.a, b: ciScheme.b } }; }
+function ciStateIn(s) {
+  if (!s || typeof s !== 'object') return false;
+  if (typeof s.axes === 'boolean') ciAxesOn = s.axes;
+  if (typeof s.exits === 'boolean') ciExitsOn = s.exits;
+  if (s.scheme && typeof s.scheme === 'object') ciScheme = ciSchemeClean(s.scheme);
+  if (CIW && CIW.cone) { ciSyncControls(); ciAxesShow(ciAxesOn); ciExitsShow(ciExitsOn); ciSchemeApply(); }
+  return true;
 }
 
 // The toggle of the plane: the choice holds while the page is open, is not stored and not part of the View State.
@@ -6754,6 +7004,7 @@ function ciPlaneTheme() {
 function ciConeStop() {
   if (!CIW || !CIW.cone) return;
   const c = CIW.cone;
+  (c.labels || []).forEach(L => { if (L.el.parentNode) L.el.parentNode.removeChild(L.el); });
   clrGrp(c.grp);
   c.renderer.dispose();
   if (c.renderer.forceContextLoss) c.renderer.forceContextLoss();
@@ -7812,7 +8063,8 @@ function buildState() {
       panels: { left: _panelIsHidden('left') ? 'hidden' : 'open', right: _panelIsHidden('right') ? 'hidden' : 'open' },
       sections: Array.from(document.querySelectorAll('.psect-title')).map(t => t.classList.contains('collapsed')),
       plotKind: document.getElementById('plot-kind-sel').value,
-      measurements: MEAS.map(m => ({ kind: m.kind, atoms: m.atoms.slice() }))
+      measurements: MEAS.map(m => ({ kind: m.kind, atoms: m.atoms.slice() })),
+      ci: ciStateOut()
     } }
   };
 }
@@ -7857,6 +8109,7 @@ function applyState(st) {
   }
   const sel = document.getElementById('plot-kind-sel');
   if (Array.from(sel.options).some(o => o.value === d.plotKind)) sel.value = d.plotKind;
+  ciStateIn(d.ci);
 
   if (PATH) {
     buildScene();
@@ -9043,6 +9296,11 @@ function setupEvents() {
   document.getElementById('btn-ci-copy').addEventListener('click', copyCI);
   document.getElementById('btn-ci-cones-png').addEventListener('click', exportCiCones);
   document.getElementById('ci-plane-chk').addEventListener('change', ev => ciPlaneShow(ev.target.checked));
+  document.getElementById('ci-axes-chk').addEventListener('change', ev => ciAxesShow(ev.target.checked));
+  document.getElementById('ci-exits-chk').addEventListener('change', ev => ciExitsShow(ev.target.checked));
+  document.getElementById('ci-scheme-sel').addEventListener('change', ciSchemeChoose);
+  document.getElementById('ci-scheme-a').addEventListener('input', ciSchemeChoose);
+  document.getElementById('ci-scheme-b').addEventListener('input', ciSchemeChoose);
   document.getElementById('btn-ci-png').addEventListener('click', exportCiPNG);
   document.getElementById('btn-ci-svg').addEventListener('click', exportCiSVG);
   document.getElementById('btn-ci-zip').addEventListener('click', exportCiData);

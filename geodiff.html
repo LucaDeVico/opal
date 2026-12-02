@@ -4869,7 +4869,7 @@ const h2i = h => parseInt(h.replace('#',''),16);
 const covr = el => _nn(COV_RADII[el], COV_RADII.DEFAULT);
 
 // v0.86: an info button next to Theme opens the shared how-to-cite window; the vector SVG description, the transformed XYZ comment lines, the difference report and the headers of the plot data and gnuplot files add the DOI line while a reference has one.
-const GEODIFF_VERSION = 'v0.87';   // 'v' prefix included, matching the other five tools
+const GEODIFF_VERSION = 'v0.89';   // 'v' prefix included, matching the other five tools
 
 //@@OPAL-SHARED:BEGIN citation@@
 const CITE = (() => {
@@ -5608,6 +5608,353 @@ function atomMass(a){
   return m===undefined ? null : m;
 }
 
+// ── Relaxed scan: constraints for a scan from the Reference to the Mobile ───────────────────────────────
+// Chooses the fewest internal coordinates (one to three) that describe the change between the two
+// structures and writes, for each intermediate point, the constraint block that fixes them at evenly spaced
+// values. Geometry alone: the ranking is first order and no energy is involved. Plain functions with no page
+// access, so a gate can drive them directly. Design: docs/geodiff_relaxed_scan_design.md.
+//
+// The marked block below is a copy of the primitives of the IntCoords tool (tools/IntCoords/intcoords.html,
+// version v0.61), kept line for line so that a gate can compare the two files. IntCoords is not changed by it.
+// BEGIN copy from IntCoords
+const RSCOPY = (function () {
+  var LINEAR_LO = 8.0, LINEAR_HI = 172.0;   // degrees
+  var DEG = 180.0 / Math.PI;
+
+  // ── small vector helpers ──────────────────────────────────────────────
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  }
+  function norm(a) { return Math.sqrt(dot(a, a)); }
+  function scale(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+  function clip(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
+  function pyMod(a, n) { return ((a % n) + n) % n; }      // Python's % for n > 0
+
+  function angleDeg(p1, p2, p3) {
+    var v1 = sub(p1, p2), v2 = sub(p3, p2);
+    var c = dot(v1, v2) / (norm(v1) * norm(v2));
+    return Math.acos(clip(c, -1.0, 1.0)) * DEG;
+  }
+
+  // ── primitive value functions ─────────────────────────────────────────
+  function valBond(c, idx) { return norm(sub(c[idx[0]], c[idx[1]])); }
+  function valAngle(c, idx) { return angleDeg(c[idx[0]], c[idx[1]], c[idx[2]]); }
+  function valDihedral(c, idx) {
+    var b1 = sub(c[idx[1]], c[idx[0]]), b2 = sub(c[idx[2]], c[idx[1]]), b3 = sub(c[idx[3]], c[idx[2]]);
+    var n1 = cross(b1, b2), n2 = cross(b2, b3);
+    var m = cross(n1, scale(b2, 1 / norm(b2)));
+    // SLAPAF's sign, from -180 up to but not including 180 degrees (PathVibViz's lines)
+    var v = -Math.atan2(dot(m, n2), dot(n1, n2)) * DEG;
+    return Math.abs(v) === 180 ? -180 : v;
+  }
+  function valOutofp(c, idx) {
+    // atom1..atom4: bond(atom1, atom4), plane(atom2, atom3, atom4)
+    var nrm = cross(sub(c[idx[1]], c[idx[3]]), sub(c[idx[2]], c[idx[3]]));
+    nrm = scale(nrm, 1 / norm(nrm));
+    var bv = sub(c[idx[0]], c[idx[3]]);
+    bv = scale(bv, 1 / norm(bv));
+    return -Math.asin(clip(dot(bv, nrm), -1.0, 1.0)) * DEG;   // SLAPAF's sign
+  }
+  var VALUE_FN = { Bond: valBond, Angle: valAngle, Dihedral: valDihedral, OutOfP: valOutofp };
+
+  // ── numeric_b_matrix (central differences, h = 1e-4 Angstrom) ─────────
+  function numericBMatrix(mol, prims, h) {
+    h = h || 1e-4;
+    var n = mol.symbols.length, B = [], row, col, i, k;
+    for (row = 0; row < prims.length; row++) B.push(new Float64Array(3 * n));
+    var cp = mol.coords.map(function (p) { return p.slice(); });
+    for (i = 0; i < n; i++) {
+      for (k = 0; k < 3; k++) {
+        col = 3 * i + k;
+        var x0 = mol.coords[i][k];
+        for (row = 0; row < prims.length; row++) {
+          var p = prims[row], fn = VALUE_FN[p.kind];
+          cp[i][k] = x0 + h; var fp = fn(cp, p.idx);
+          cp[i][k] = x0 - h; var fm = fn(cp, p.idx);
+          cp[i][k] = x0;
+          var d = fp - fm;
+          if (p.kind === 'Dihedral') d = pyMod(d + 180, 360) - 180;   // unwrap across +-180
+          B[row][col] = d / (2 * h);
+        }
+      }
+    }
+    return B;
+  }
+  return { LINEAR_LO: LINEAR_LO, LINEAR_HI: LINEAR_HI, DEG: DEG, sub: sub, dot: dot, cross: cross, norm: norm,
+           scale: scale, clip: clip, pyMod: pyMod, angleDeg: angleDeg, valBond: valBond, valAngle: valAngle,
+           valDihedral: valDihedral, valOutofp: valOutofp, VALUE_FN: VALUE_FN, numericBMatrix: numericBMatrix };
+})();
+// END copy from IntCoords
+
+const RELAXED_SCAN = (function () {
+  const C = RSCOPY;
+  const AUTO_SHARE = 0.90;        // the smallest count whose share reaches this is the automatic count
+  const FOURTH_GAIN = 0.10;       // a fourth coordinate is offered when it would add at least this much share
+  const POOR_SHARE = 0.70;        // below this share of the coordinates in use, the page warns
+  const SIZE_FLOOR = 1e-3;        // Å: the selection stops when no coordinate has a larger effective size
+  const AMBIGUOUS_CHANGE = 150;   // degrees: a dihedral change above this has an ambiguous direction
+  const NEAR_180 = C.LINEAR_LO;   // degrees: a dihedral value this close to 180 or -180 carries a warning
+  const KIND_PREFIX = { Bond: 'r', Angle: 'a', Dihedral: 't', OutOfP: 'o' };
+
+  // a value in (-180, 180]: 180 is kept as 180, never written as -180
+  function wrapDeg(x) {
+    const w = C.pyMod(Math.round(x * 1e6) / 1e6 + 180, 360) - 180;   // [-180, 180)
+    return w === -180 ? 180 : w;
+  }
+  // The label OpenMolcas gives an atom: the symbol and the number in the label when it has one, otherwise the
+  // atom's position among all atoms of the file (a.pos, 1-based, ghost centres included).
+  function labelOf(a, i) {
+    const pos = (typeof a.pos === 'number' && a.pos > 0) ? a.pos : i + 1;
+    const m = /^([A-Za-z]{1,2})(\d*)/.exec(a.label || '');
+    if (m && m[2] !== '' && Number(m[2]) > 0) return m[1] + Number(m[2]);
+    return (m ? m[1] : a.el) + pos;
+  }
+  const fmt = (v, kind) => {
+    const s = kind === 'Bond' ? v.toFixed(4) : v.toFixed(2);
+    return /^-0\.0+$/.test(s) ? s.slice(1) : s;
+  };
+  const declined = msg => ({ status: 'declined', message: msg });
+
+  // Why the scan cannot be made for what GeoDiff holds, or null when it can.
+  function declinedReason(gd) {
+    if (!gd || !gd.ref || !gd.mob) return 'Load a Reference and a Mobile structure first.';
+    const m = gd.match;
+    if (m && m.level === 3 && m.status === 'partial') {
+      return 'The two structures were compared on a common core only, so some atoms have no counterpart. The scan needs the same molecule in both.';
+    }
+    const cnt = a => a.filter(x => !x.isGhost).length;
+    if (cnt(gd.ref.atoms) !== cnt(gd.mob.atoms)) {
+      return 'The Reference has ' + cnt(gd.ref.atoms) + ' atoms and the Mobile ' + cnt(gd.mob.atoms) + '. The scan needs the same molecule in both.';
+    }
+    return null;
+  }
+
+  // refAtoms and mobAtoms: the real atoms, in the same order, as {el, x, y, z[, label, pos]}.
+  // opt: points (n), count (1, 2, 3 or automatic), acceptFourth, heavyOnly, bondTol, longWay (keys),
+  //      replaceDihedral (group keys).
+  function run(refAtoms, mobAtoms, opt) {
+    opt = opt || {};
+    const n = (Number.isInteger(opt.points) && opt.points >= 1) ? opt.points : 5;
+    const N = refAtoms.length;
+    if (!N || N !== mobAtoms.length) return declined('The two structures need the same number of atoms.');
+    for (let i = 0; i < N; i++) {
+      if (refAtoms[i].el !== mobAtoms[i].el) {
+        return declined('Atom ' + (i + 1) + ' is ' + refAtoms[i].el + ' in the Reference and ' + mobAtoms[i].el + ' in the Mobile.');
+      }
+    }
+    const els = refAtoms.map(a => a.el);
+    const rP = refAtoms.map(a => [a.x, a.y, a.z]);
+    const mRaw = mobAtoms.map(a => [a.x, a.y, a.z]);
+    const fit = kabsch(mRaw, rP, false);                  // a proper rotation, whatever the reflection setting
+    // The fit must be a rotation. For some pairs the cross-covariance of the two structures has only one
+    // non-zero singular value (a planar, symmetric pair such as trans and cis diazene), and the fit then
+    // returns a matrix that is not orthogonal and shrinks the structure.
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+      const d = fit.R[a][0] * fit.R[b][0] + fit.R[a][1] * fit.R[b][1] + fit.R[a][2] * fit.R[b][2];
+      if (Math.abs(d - (a === b ? 1 : 0)) > 1e-6) {
+        return declined('The two structures cannot be placed on each other by one unique rotation (they are too flat or too symmetric for the fit), so their gradients cannot be compared.');
+      }
+    }
+    const mP = mRaw.map(p => applyRT(p, fit.R, fit.T));
+    const tol = typeof opt.bondTol === 'number' ? opt.bondTol : 1.25;
+    const heavyOnly = !!opt.heavyOnly;
+    const name = i => labelOf(refAtoms[i], i);
+    const notes = [];
+
+    // the bond graph: bonds of the Reference or of the Mobile
+    const adjSet = refAtoms.map(() => ({}));
+    const bonds = [];
+    const addBonds = atoms => detectConnectivity(atoms, tol).forEach(b => {
+      if (!adjSet[b[0]][b[1]]) { adjSet[b[0]][b[1]] = true; adjSet[b[1]][b[0]] = true; bonds.push([Math.min(b[0], b[1]), Math.max(b[0], b[1])]); }
+    });
+    addBonds(refAtoms); addBonds(mobAtoms);
+    const adj = adjSet.map(o => Object.keys(o).map(Number).sort((a, b) => a - b));
+    bonds.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+
+    // the pool
+    const inRange = (p, q, idx3) => {
+      const a1 = C.valAngle(p, idx3), a2 = C.valAngle(q, idx3);
+      return a1 >= C.LINEAR_LO && a1 <= C.LINEAR_HI && a2 >= C.LINEAR_LO && a2 <= C.LINEAR_HI;
+    };
+    const cands = [];
+    bonds.forEach(b => cands.push({ kind: 'Bond', idx: [b[0], b[1]], group: null }));
+    for (let j = 0; j < N; j++) {
+      for (let a = 0; a < adj[j].length; a++) for (let b = a + 1; b < adj[j].length; b++) {
+        const i = adj[j][a], k = adj[j][b];
+        const v1 = C.valAngle(rP, [i, j, k]), v2 = C.valAngle(mP, [i, j, k]);
+        if (v1 > C.LINEAR_HI || v2 > C.LINEAR_HI) {
+          notes.push('Angle ' + name(i) + '-' + name(j) + '-' + name(k) + ' is nearly straight (' + Math.max(v1, v2).toFixed(1) + '°) in one of the structures and is left out.');
+        } else cands.push({ kind: 'Angle', idx: [i, j, k], group: null });
+      }
+    }
+    bonds.forEach(b => {
+      const j = b[0], k = b[1];
+      adj[j].forEach(i => adj[k].forEach(l => {
+        if (i === k || l === j || i === l) return;
+        if (!inRange(rP, mP, [i, j, k]) || !inRange(rP, mP, [j, k, l])) {
+          notes.push('Dihedral ' + name(i) + '-' + name(j) + '-' + name(k) + '-' + name(l) + ' has an angle of its own near 0° or 180° in one of the structures and is left out.');
+        } else cands.push({ kind: 'Dihedral', idx: [i, j, k, l], group: 'd' + j + '-' + k });
+      }));
+    });
+    for (let c = 0; c < N; c++) {
+      if (adj[c].length !== 3) continue;
+      for (let s = 0; s < 3; s++) {
+        const a1 = adj[c][s], a2 = adj[c][(s + 1) % 3], a3 = adj[c][(s + 2) % 3];
+        if (!inRange(rP, mP, [a2, c, a3])) {
+          notes.push('Out-of-plane angle of ' + name(a1) + ' at ' + name(c) + ' has in-plane bonds near 0° or 180° in one of the structures and is left out.');
+        } else cands.push({ kind: 'OutOfP', idx: [a1, a2, a3, c], group: 'o' + c });
+      }
+    }
+    let pool = heavyOnly ? cands.filter(c => !c.idx.some(i => els[i] === 'H')) : cands;
+    if (!pool.length) return { status: 'nochange', message: 'There is no coordinate to choose from.', notes };
+
+    // values, changes, gradients
+    const mol0 = { symbols: els, coords: rP }, mol1 = { symbols: els, coords: mP };
+    const B0 = C.numericBMatrix(mol0, pool, 1e-4), B1 = C.numericBMatrix(mol1, pool, 1e-4);
+    pool.forEach((c, r) => {
+      const fn = C.VALUE_FN[c.kind];
+      c.key = c.kind + ':' + c.idx.join('-');
+      c.start = fn(rP, c.idx); c.end = fn(mP, c.idx);
+      c.dq = c.kind === 'Dihedral' ? wrapDeg(c.end - c.start) : c.end - c.start;
+      const gr = B0[r], gm = B1[r];
+      let nr = 0, nm = 0;
+      for (let q = 0; q < gr.length; q++) { nr += gr[q] * gr[q]; nm += gm[q] * gm[q]; }
+      nr = Math.sqrt(nr); nm = Math.sqrt(nm);
+      const s = (nr + nm) / 2;
+      c.L = s > 1e-12 ? Math.abs(c.dq) / s : 0;
+      const v = new Float64Array(6 * N);
+      v.set(gr, 0); v.set(gm, 3 * N);
+      const vn = Math.sqrt(nr * nr + nm * nm);
+      if (vn > 1e-12) for (let q = 0; q < v.length; q++) v[q] /= vn; else c.L = 0;
+      c.v = v;
+    });
+    // one member represents a group: the one of largest size
+    const best = {};
+    pool.forEach(c => { if (c.group && (!best[c.group] || c.L > best[c.group].L)) best[c.group] = c; });
+    pool = pool.filter(c => !c.group || best[c.group] === c);
+
+    // greedy selection: effective size = size times the length of the part of the direction not yet chosen
+    const resid = pool.map(c => Float64Array.from(c.v));
+    const alive = pool.map(() => true);
+    const vnorm = v => { let s = 0; for (let q = 0; q < v.length; q++) s += v[q] * v[q]; return Math.sqrt(s); };
+    const oopFor = dihGroup => {                       // the out-of-plane candidate at either central atom
+      const m = /^d(\d+)-(\d+)$/.exec(dihGroup);
+      let pick = -1;
+      pool.forEach((c, p) => {
+        if (c.kind === 'OutOfP' && (c.group === 'o' + m[1] || c.group === 'o' + m[2]) && (pick < 0 || c.L > pool[pick].L)) pick = p;
+      });
+      return pick;
+    };
+    const replace = opt.replaceDihedral || {};
+    const chosen = [];
+    let T = 0;
+    for (;;) {
+      let bp = -1, be = 0;
+      for (let p = 0; p < pool.length; p++) {
+        if (!alive[p]) continue;
+        const e = pool[p].L * vnorm(resid[p]);
+        if (e > be) { be = e; bp = p; }
+      }
+      if (bp < 0 || be <= SIZE_FLOOR) break;
+      let pick = bp;
+      if (pool[bp].kind === 'Dihedral' && replace[pool[bp].group]) {
+        const r = oopFor(pool[bp].group);
+        alive[bp] = false;
+        if (r < 0 || !alive[r]) continue;
+        pick = r;
+      }
+      const e = pool[pick].L * vnorm(resid[pick]);
+      if (e <= SIZE_FLOOR) { alive[pick] = false; continue; }
+      const d = Float64Array.from(resid[pick]);
+      const dn = vnorm(d);
+      for (let q = 0; q < d.length; q++) d[q] /= dn;
+      alive[pick] = false;
+      chosen.push({ c: pool[pick], eff: e, replaced: pick !== bp ? pool[bp] : null });
+      T += e * e;
+      for (let p = 0; p < pool.length; p++) {
+        if (!alive[p]) continue;
+        let dp = 0;
+        for (let q = 0; q < d.length; q++) dp += resid[p][q] * d[q];
+        for (let q = 0; q < d.length; q++) resid[p][q] -= dp * d[q];
+      }
+    }
+    if (!chosen.length || !(T > 0)) {
+      return { status: 'nochange', message: 'The two structures do not differ in any internal coordinate by enough to scan.', notes };
+    }
+    const shares = [];
+    let cum = 0;
+    for (let k = 0; k < Math.min(4, chosen.length); k++) { cum += chosen[k].eff * chosen[k].eff; shares.push(cum / T); }
+
+    // how many coordinates
+    const upTo3 = Math.min(3, chosen.length);
+    let autoCount = upTo3;
+    for (let k = 1; k <= upTo3; k++) if (shares[k - 1] >= AUTO_SHARE - 1e-12) { autoCount = k; break; }
+    const userCount = (opt.count === 1 || opt.count === 2 || opt.count === 3) ? Math.min(opt.count, chosen.length) : 0;
+    let count = userCount || autoCount;
+    let offerFourth = null;
+    if (!userCount && chosen.length >= 4 && autoCount === 3 && shares[2] < AUTO_SHARE - 1e-12 && shares[3] - shares[2] >= FOURTH_GAIN - 1e-12) {
+      offerFourth = { from: shares[2], to: shares[3] };
+      if (opt.acceptFourth) count = 4;
+    }
+
+    // the coordinates in use, their values and the warnings
+    const warnings = [];
+    const counter = {};
+    const longWay = opt.longWay || {};
+    const coords = chosen.slice(0, count).map((ch, ci) => {
+      const c = ch.c;
+      const nmz = KIND_PREFIX[c.kind] + (counter[c.kind] = (counter[c.kind] || 0) + 1);
+      let change = c.dq;
+      const isDih = c.kind === 'Dihedral';
+      const long = isDih && !!longWay[c.key] && change !== 0;
+      if (long) change = change - 360 * Math.sign(change);
+      const labels = c.idx.map(name);
+      const values = [];
+      for (let k = 1; k <= n; k++) {
+        const v = c.start + k * change / (n + 1);
+        values.push(isDih ? wrapDeg(v) : v);
+      }
+      const row = { name: nmz, kind: c.kind, key: c.key, group: c.group, idx: c.idx.slice(), labels, start: c.start, end: c.end,
+                    change, shortChange: c.dq, size: c.L, share: ch.eff * ch.eff / T, cumShare: shares[ci] === undefined ? null : shares[ci],
+                    longWay: long, values, oopOffer: null, replaced: ch.replaced ? ch.replaced.idx.map(name) : null };
+      if (isDih) {
+        if (Math.abs(c.dq) > AMBIGUOUS_CHANGE) {
+          warnings.push(nmz + ': the dihedral changes by ' + Math.abs(c.dq).toFixed(0) + '°, so the direction of the rotation is ambiguous. The long-way switch chooses the other one.');
+        }
+        if (values.some(v => Math.abs(v) >= 180 - NEAR_180)) {
+          const r = oopFor(c.group);
+          let msg = nmz + ': a value of this dihedral lies within ' + NEAR_180 + '° of 180° or -180°, where a dihedral constraint is best avoided.';
+          if (r >= 0) {
+            row.oopOffer = { group: c.group, atoms: pool[r].idx.map(name), labels: pool[r].idx.map(name) };
+            msg += ' The out-of-plane angle of ' + name(pool[r].idx[0]) + ' at ' + name(pool[r].idx[3]) + ' can be used instead.';
+          }
+          warnings.push(msg);
+        }
+      }
+      return row;
+    });
+    if (shares[count - 1] < POOR_SHARE) {
+      warnings.push('The ' + count + ' coordinate' + (count > 1 ? 's' : '') + ' in use describe' + (count > 1 ? '' : 's') + ' only ' + Math.round(100 * shares[count - 1]) + '% of the change, so the scan will follow it poorly.');
+    }
+
+    // the blocks
+    const blocks = [];
+    for (let k = 0; k < n; k++) {
+      const L = ['Constraints'];
+      coords.forEach(r => L.push('  ' + r.name + ' = ' + r.kind + ' ' + r.labels.join(' ')));
+      L.push('Values');
+      coords.forEach(r => L.push('  ' + r.name + ' = ' + fmt(r.values[k], r.kind) + (r.kind === 'Bond' ? ' Angstrom' : ' Degrees')));
+      L.push('End of Constraints');
+      blocks.push(L.join('\n'));
+    }
+    return { status: 'ok', n, count, autoCount, offerFourth, shares, coords, warnings, notes, blocks, total: T, poolSize: pool.length,
+             atomsCounted: heavyOnly ? 'heavy' : 'all' };
+  }
+  return { run, declinedReason, wrapDeg, labelOf, fmt, AUTO_SHARE, FOURTH_GAIN, POOR_SHARE, SIZE_FLOOR, NEAR_180 };
+})();
+
 // The mass-weighted distance of a structure pair as the panels, the report and the exports show it. The weights
 // are the Reference's (refA, the atoms the fit uses, ghosts left out); mobA is read only to say whether its masses
 // differ. Returns {ang, bohr, source, nFile, nTable, mobDiffer} or {error}.
@@ -5960,7 +6307,7 @@ function toggleMatchInfo(){
 // Recompute alignment whenever Reference / Mobile / allow-reflection change.
 function computeAlignment(){
   GD.alignment=null; GD.mobAligned=null; GD.mobAlignedFull=null;
-  GD.analysis=null; GD.dispByAtom=null;
+  GD.analysis=null; GD.dispByAtom=null; GD.scan=null;
   GD.guard=null; GD.shortFlags=null; GD.pathResult=null;
   if(!GD.ref || !GD.mob) return;
   ensureCorrespondence();             // Phase 4/7: solve the atom correspondence first
@@ -6658,6 +7005,97 @@ function matchPanelHTML(){
   return s;
 }
 
+/* ---- relaxed-scan constraints: the section of the Analysis window --------- */
+// State of the section. Reset with the alignment, so a new pair of structures never inherits a choice.
+function scanState(){
+  if(!GD.scan) GD.scan = { count:'auto', points:5, acceptFourth:false, heavyOnly:false, longWay:{}, replaceDihedral:{}, result:null };
+  return GD.scan;
+}
+function scanRun(){
+  const S=scanState(); S.result=null;
+  const why=RELAXED_SCAN.declinedReason(GD);
+  if(why) return { status:'declined', message:why };
+  const MOB=mobM(), REF=refM();
+  const withPos = atoms => atoms.map((a,i)=>({a,i})).filter(o=>!o.a.isGhost)
+    .map(o=>({ el:o.a.el, x:o.a.x, y:o.a.y, z:o.a.z, label:o.a.label, pos:o.i+1 }));
+  const r = RELAXED_SCAN.run(withPos(REF.atoms), withPos(MOB.atoms), {
+    points:S.points, count:S.count==='auto'?0:S.count, acceptFourth:S.acceptFourth, heavyOnly:S.heavyOnly,
+    bondTol:GD.disp.bondTol, longWay:S.longWay, replaceDihedral:S.replaceDihedral });
+  S.result=r; return r;
+}
+function scanSet(field, value){
+  const S=scanState();
+  if(field==='count') S.count = (value==='auto') ? 'auto' : Number(value);
+  else if(field==='points') S.points = Number(value);
+  else if(field==='heavyOnly') S.heavyOnly = !!value;
+  else if(field==='acceptFourth') S.acceptFourth = !!value;
+  if(field==='count' || field==='heavyOnly'){   // a new selection starts from the defaults
+    S.longWay={}; S.replaceDihedral={}; S.acceptFourth=false;
+  }
+  updateAnalysisPanel();
+}
+function scanToggleLong(key){ const S=scanState(); if(S.longWay[key]) delete S.longWay[key]; else S.longWay[key]=true; updateAnalysisPanel(); }
+function scanReplace(group){ const S=scanState(); S.replaceDihedral[group]=true; updateAnalysisPanel(); }
+function scanCopy(k){
+  const r=GD.scan && GD.scan.result; if(!r || r.status!=='ok' || !r.blocks[k]) return;
+  copyText(r.blocks[k], 'Point '+(k+1)+' of '+r.n);
+}
+function scanText(){
+  const r=GD.scan && GD.scan.result; if(!r || r.status!=='ok') return '';
+  const rn=_og(_og(GD.ref,'meta'),'name')||'reference', mn=_og(_og(GD.mob,'meta'),'name')||'mobile';
+  return r.blocks.map((b,k)=>`* GeoDiff ${GEODIFF_VERSION}: ${mn} (Mobile) to ${rn} (Reference), point ${k+1} of ${r.n}\n`+b).join('\n');
+}
+function scanCopyAll(){ const t=scanText(); if(t) copyText(t,'All blocks'); }
+function scanDownload(){
+  const t=scanText(); if(!t){ toast('No constraints to save'); return; }
+  const strip = n => String(n).replace(/\.[^.]+$/,'');
+  const base=strip(_og(_og(GD.mob,'meta'),'name')||'mobile')+'_vs_'+strip(_og(_og(GD.ref,'meta'),'name')||'reference');
+  _downloadBlob(new Blob([t+'\n'],{type:'text/plain'}), `geodiff_scan_${base}.txt`, 'text/plain', 'Constraints downloaded');
+}
+function scanSectionHTML(){
+  const S=scanState();
+  const r=scanRun();
+  let h=`<div style="margin-top:14px;border-top:1px solid var(--border,#444);padding-top:8px"><b>Constraints for a relaxed scan</b>`
+      + `<div class="muted" style="font-size:10px;margin:2px 0 6px">Coordinates that carry most of the change from the Reference to the Mobile, with values between them, for a constrained optimisation at each point. Written for a calculation without symmetry.</div>`;
+  if(r.status!=='ok'){
+    return h+`<div style="font-size:11px;color:var(--yellow)">${escapeHtml(r.message||'')}</div></div>`;
+  }
+  const sel=(id,opts,cur,fn)=>`<select id="${id}" onchange="${fn}">${opts.map(o=>`<option value="${o[0]}"${String(o[0])===String(cur)?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+  h+=`<div class="align-row"><span>coordinates</span>`
+    +sel('scan-count',[['auto','Automatic ('+r.autoCount+')'],[1,'1'],[2,'2'],[3,'3']],S.count,"scanSet('count',this.value)")+`</div>`
+    +`<div class="align-row"><span>points</span>`
+    +sel('scan-points',[[3,'3'],[5,'5'],[7,'7'],[9,'9']],S.points,"scanSet('points',this.value)")+`</div>`
+    +`<div class="align-row"><span>atoms counted</span>`
+    +sel('scan-atoms',[['all','All atoms'],['heavy','Heavy atoms only']],S.heavyOnly?'heavy':'all',"scanSet('heavyOnly',this.value==='heavy')")+`</div>`;
+  if(r.offerFourth){
+    h+=`<div style="font-size:11px;margin:4px 0"><label><input type="checkbox" id="scan-fourth"${S.acceptFourth?' checked':''} onchange="scanSet('acceptFourth',this.checked)"> Use a fourth coordinate (${Math.round(100*r.offerFourth.from)}% to ${Math.round(100*r.offerFourth.to)}% of the change)</label></div>`;
+  }
+  const pct=v=>(v==null?'—':Math.round(100*v)+'%');
+  const rows=r.coords.map(c=>{
+    const unit=c.kind==='Bond'?' Å':'°';
+    const f=v=>RELAXED_SCAN.fmt(v,c.kind);
+    const lw = c.kind==='Dihedral'
+      ? `<label style="white-space:nowrap"><input type="checkbox" ${c.longWay?'checked ':''}onchange="scanToggleLong('${escapeHtml(c.key)}')"> long way</label>` : '';
+    return [escapeHtml(c.name), c.kind, escapeHtml(c.labels.join('–')), f(c.start)+unit, f(c.end)+unit, f(c.change)+unit,
+            pct(c.share), pct(c.cumShare), lw];
+  });
+  h+=htmlTable(['name','type','atoms','start','end','change','share','total',''], rows);
+  r.warnings.forEach(w=>{ h+=`<div style="font-size:10px;color:var(--yellow);margin-top:3px">⚠ ${escapeHtml(w)}</div>`; });
+  r.coords.forEach(c=>{
+    if(c.oopOffer) h+=`<div style="font-size:10px;margin-top:2px"><a href="#" onclick="scanReplace('${escapeHtml(c.group)}');return false">Use the out-of-plane angle instead of ${escapeHtml(c.name)}</a></div>`;
+  });
+  (r.notes||[]).forEach(n=>{ h+=`<div class="muted" style="font-size:10px;margin-top:2px">${escapeHtml(n)}</div>`; });
+  h+=`<div class="muted" style="font-size:10px;margin-top:6px">Put these lines in &amp;GATEWAY. Constraints given in &amp;SLAPAF need the EXPERT keyword.</div>`;
+  r.blocks.forEach((b,k)=>{
+    h+=`<div style="margin-top:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="muted" style="font-size:10px">Point ${k+1} of ${r.n}</span>`
+      +`<button class="btn" onclick="scanCopy(${k})">Copy</button></div>`
+      +`<pre style="margin:2px 0 0;font-size:10px;user-select:text;-webkit-user-select:text">${escapeHtml(b)}</pre></div>`;
+  });
+  h+=`<div style="margin-top:8px;display:flex;gap:6px"><button class="btn" onclick="scanCopyAll()">Copy all</button>`
+    +`<button class="btn" onclick="scanDownload()">Download (.txt)</button></div></div>`;
+  return h;
+}
+
 function updateAnalysisPanel(){
   const box=document.getElementById('analysis-results'); if(!box) return;
   const A=GD.alignment, R=GD.analysis;
@@ -6740,6 +7178,8 @@ function updateAnalysisPanel(){
           + (t.flip?' <span style="color:var(--yellow)">⚑</span>':'') + (t.label?` <span class="muted">${t.label}</span>`:''),
         t.phiRef.toFixed(1), t.phiMob.toFixed(1), fmtSigned(t.delta,1)],
     ['dihedral','φ_ref','φ_mob','Δφ']);
+
+  html += scanSectionHTML();
 
   // report export
   html += `<div style="margin-top:12px;display:flex;gap:6px">`

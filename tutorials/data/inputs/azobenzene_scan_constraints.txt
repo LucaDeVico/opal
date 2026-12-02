@@ -1,0 +1,50 @@
+* GeoDiff v0.89: azobenzene_cis_s0_min.xyz (Mobile) to azobenzene_trans_s0_min.xyz (Reference), point 1 of 5
+Constraints
+  t1 = Dihedral C4 N1 N2 C3
+  t2 = Dihedral N2 N1 C4 C5
+  t3 = Dihedral N1 N2 C3 C18
+Values
+  t1 = -150.00 Degrees
+  t2 = 167.20 Degrees
+  t3 = 167.27 Degrees
+End of Constraints
+* GeoDiff v0.89: azobenzene_cis_s0_min.xyz (Mobile) to azobenzene_trans_s0_min.xyz (Reference), point 2 of 5
+Constraints
+  t1 = Dihedral C4 N1 N2 C3
+  t2 = Dihedral N2 N1 C4 C5
+  t3 = Dihedral N1 N2 C3 C18
+Values
+  t1 = -120.03 Degrees
+  t2 = 154.23 Degrees
+  t3 = 154.34 Degrees
+End of Constraints
+* GeoDiff v0.89: azobenzene_cis_s0_min.xyz (Mobile) to azobenzene_trans_s0_min.xyz (Reference), point 3 of 5
+Constraints
+  t1 = Dihedral C4 N1 N2 C3
+  t2 = Dihedral N2 N1 C4 C5
+  t3 = Dihedral N1 N2 C3 C18
+Values
+  t1 = -90.06 Degrees
+  t2 = 141.26 Degrees
+  t3 = 141.40 Degrees
+End of Constraints
+* GeoDiff v0.89: azobenzene_cis_s0_min.xyz (Mobile) to azobenzene_trans_s0_min.xyz (Reference), point 4 of 5
+Constraints
+  t1 = Dihedral C4 N1 N2 C3
+  t2 = Dihedral N2 N1 C4 C5
+  t3 = Dihedral N1 N2 C3 C18
+Values
+  t1 = -60.09 Degrees
+  t2 = 128.30 Degrees
+  t3 = 128.46 Degrees
+End of Constraints
+* GeoDiff v0.89: azobenzene_cis_s0_min.xyz (Mobile) to azobenzene_trans_s0_min.xyz (Reference), point 5 of 5
+Constraints
+  t1 = Dihedral C4 N1 N2 C3
+  t2 = Dihedral N2 N1 C4 C5
+  t3 = Dihedral N1 N2 C3 C18
+Values
+  t1 = -30.11 Degrees
+  t2 = 115.33 Degrees
+  t3 = 115.52 Degrees
+End of Constraints

@@ -864,7 +864,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -889,7 +889,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -958,6 +958,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#an-optimization-of-a-path-not-of-a-point" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        An optimization of a path, not of a point
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#data-files-this-chapter-needs" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1000,7 +1011,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1035,7 +1046,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1070,7 +1081,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1105,7 +1116,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1811,7 +1822,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -2056,7 +2067,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -2270,7 +2281,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -3233,7 +3244,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -4137,6 +4148,8 @@
       
         
       
+        
+      
     
     
     
@@ -4675,6 +4688,41 @@
   
   
     <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/geodiff/relaxed-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Constraints for a relaxed scan
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -6898,6 +6946,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#an-optimization-of-a-path-not-of-a-point" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        An optimization of a path, not of a point
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#data-files-this-chapter-needs" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -6929,7 +6988,7 @@
     <div class="admonition warning opal-draft-notice">
       <p class="admonition-title">Draft</p>
       <p>This page is not finished
-        (status: <strong>stub</strong>). It may be incomplete, and its steps have not
+        (status: <strong>draft</strong>). It may be incomplete, and its steps have not
         all been checked in the tool.</p>
     </div>
   
@@ -6939,31 +6998,135 @@
 
 <h1 id="chapter-8-following-optimizations">Chapter 8: Following optimizations<a class="headerlink" href="#chapter-8-following-optimizations" title="Permanent link">&para;</a></h1>
 <h2 id="the-question">The question<a class="headerlink" href="#the-question" title="Permanent link">&para;</a></h2>
-<p>Ground-state minima, the excited-state minimum.</p>
-<div class="admonition note">
-<p class="admonition-title">Waits for PathVibViz</p>
-<p>The text of this chapter waits for the corresponding PathVibViz phase to be confirmed on a device.</p>
-</div>
+<p>A geometry optimization is a walk downhill: each iteration moves the atoms a little, and the run stops when the forces and the steps are small enough. Three such
+walks were run for trans-azobenzene, with the same method as before: one on the ground state, one on the first excited state, and one on the bright state of
+<a href="../chapter-07-excited-states/">chapter 7</a>. Did each of them end in a minimum, and what did the bright-state walk do that the other two did not?</p>
 <h2 id="what-you-do">What you do<a class="headerlink" href="#what-you-do" title="Permanent link">&para;</a></h2>
+<p>You open the file of each optimization in <a href="../../tools/pathvibviz/">PathVibViz</a> and read how it went.</p>
 <ol>
-<li><a href="../../tools/pathvibviz/load-a-file/">PathVibViz: Load a file</a></li>
-<li><a href="../../tools/pathvibviz/what-is-shown/">PathVibViz: What is shown</a></li>
-<li><a href="../../tools/pathvibviz/scrub-frames/">PathVibViz: Scrub through the frames</a></li>
-<li><a href="../../tools/pathvibviz/convergence-plots/">PathVibViz: Convergence plots</a></li>
+<li><a href="../../tools/pathvibviz/load-a-file/"><strong>Load a file</strong></a>. Load <code>azobenzene_trans_s0_opt.slapaf.h5</code>. The file bar names it as a <em>Path file</em>, and the section <strong>File</strong> gives the number
+   of frames. Then load <code>azobenzene_trans_s1_opt.slapaf.h5</code> and <code>azobenzene_trans_bright_min.slapaf.h5</code> in the same way, one after the other; each load replaces the one before.</li>
+<li><a href="../../tools/pathvibviz/what-is-shown/"><strong>What is shown</strong></a>. After each load, read the section <strong>What is shown</strong>. For the bright-state file it also says at which iterations
+   the states changed order. To see the other kind of file, load <code>azobenzene_trans_s0_opt.geo.molden</code>, the same ground-state optimization as a Molden file, and read what the
+   section says about its last frame.</li>
+<li><a href="../../tools/pathvibviz/scrub-frames/"><strong>Scrub through the frames</strong></a>. Drag the slider from the first frame to the last. In the section <strong>Frame</strong>, read the energy
+   of the first frame and of the last.</li>
+<li><a href="../../tools/pathvibviz/convergence-plots/"><strong>Convergence plots</strong></a>. Open the section <strong>Convergence</strong> and read the <strong>Energy</strong>, <strong>Gradient</strong> and <strong>Step</strong> plots of each file.</li>
 </ol>
-<p>Planned content: PathVibViz: loading an optimization, scrubbing frames, energy read-outs, convergence.</p>
 <h2 id="what-you-should-see">What you should see<a class="headerlink" href="#what-you-should-see" title="Permanent link">&para;</a></h2>
 <div class="opal-shot-placeholder">
-Planned image: chapter-08.png; to be specified when the chapter is written.
+Planned image: chapter-08.png; PathVibViz with `azobenzene_trans_bright_min.slapaf.h5`: the molecule, the scrubber and the three convergence plots, with the marks where the states change order.
 </div>
 
+<p>The three files hold one frame for each iteration of the run. The number of frames of each file was counted with a script outside PathVibViz, and it equals the number of
+iterations that the campaign records for the run. The energies of the table are those the campaign records for the last iteration of each run, and the energies of the first iteration are read from the
+file with a script; the last column is calculated from the two.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Frames</th>
+<th>Energy of the first frame (Eh)</th>
+<th>Energy of the last frame (Eh)</th>
+<th>Fall (kcal/mol)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>azobenzene_trans_s0_opt.slapaf.h5</code></td>
+<td>13</td>
+<td>−569.33157528</td>
+<td>−569.33626565</td>
+<td>2.94</td>
+</tr>
+<tr>
+<td><code>azobenzene_trans_s1_opt.slapaf.h5</code></td>
+<td>22</td>
+<td>−569.20902721</td>
+<td>−569.24294269</td>
+<td>21.28</td>
+</tr>
+<tr>
+<td><code>azobenzene_trans_bright_min.slapaf.h5</code></td>
+<td>37</td>
+<td>−569.12501398</td>
+<td>−569.16217199</td>
+<td>23.32</td>
+</tr>
+</tbody>
+</table>
+<p>In each <strong>Energy</strong> plot the line falls and flattens. In the <strong>Gradient</strong> plot the force falls by two to three orders of magnitude between the first and the last frame (the norm of the forces on the 24 atoms,
+read from the files with a script: from 0.0445 to 0.00026 for the ground state, from 0.140 to 0.00010 for S₁ and from 0.238 to 0.00008 for the bright state, in Hartree/Bohr), and the last steps are short.
+The three runs converged, according to the campaign: 13, 22 and 37 iterations. These are the structures they reached, with the values the campaign records; they were also recomputed from the structure files
+with a script and agree:</p>
+<table>
+<thead>
+<tr>
+<th>Minimum</th>
+<th>N=N (Å)</th>
+<th>C–N (Å)</th>
+<th>C–N=N (°)</th>
+<th>C–N=N–C (°)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ground state, S₀</td>
+<td>1.2348</td>
+<td>1.4143, 1.4143</td>
+<td>115.69, 115.69</td>
+<td>−179.98</td>
+</tr>
+<tr>
+<td>First excited state, S₁</td>
+<td>1.2546</td>
+<td>1.3721, 1.3710</td>
+<td>128.27, 128.19</td>
+<td>179.92</td>
+</tr>
+<tr>
+<td>Bright state</td>
+<td>1.3400</td>
+<td>1.3033, 1.3610</td>
+<td>112.93, 114.74</td>
+<td>−179.96</td>
+</tr>
+</tbody>
+</table>
+<p>All three are planar, with the two C–N=N angles and the N=N bond different from one state to the next. <a href="../chapter-09-what-changes-on-excitation/">Chapter 9</a> compares them in GeoDiff.</p>
 <h2 id="what-it-tells-you">What it tells you<a class="headerlink" href="#what-it-tells-you" title="Permanent link">&para;</a></h2>
+<p><strong>The ground state</strong> is the quiet case. The energy falls by under 3 kcal/mol in 13 iterations: the starting structure, built in <a href="../chapter-02-building-the-two-isomers/">chapter 2</a>, was already
+close to the minimum. At the end the file is a minimum of the ground state, and it is the geometry at which the excitation energies of chapter 7 were computed.</p>
+<p><strong>The first excited state</strong> has more to do: the energy falls by about 21 kcal/mol in 22 iterations, a much longer walk because the excited state wants a structure
+quite different from the ground-state one (the C–N=N angles open by about 12.6°, calculated from the table). At its minimum the S₁ state lies 1.961 eV above the ground state, against 3.464 eV at the ground-state minimum: the molecule has
+relaxed in the excited state by about 1.5 eV, a difference calculated from the two values. Do not read the 1.961 eV as an absorption or an emission energy of azobenzene. It is a number from a small calculation at the level of theory of
+<a href="../chapter-07-excited-states/">chapter 7</a>, and it is meant to show you how to read an optimization.</p>
+<p><strong>The bright state</strong> is the one where you need care. A state-averaged calculation numbers its states by energy, and when two states cross during the optimization the number of the state you are following
+changes. The run followed the bright state with the keyword that tracks a state through such crossings: the file shows it starting as root 5 and ending as root 3 (read from the file with a script; the
+campaign README had inferred it before it was measured). The root mapping in the file changes at iterations 7, 19 and 22, which are the marks to look for in the <strong>Energy</strong> plot. The line that is
+followed is the thick one; the others are the energies of the other roots at the same geometry.</p>
+<p>Three cautions. A converged optimization is a stationary point of the energy and not proof that it is a minimum: this campaign ran no frequency calculation on the three structures above, so <em>minimum</em> here
+means <em>the optimizer stopped</em>. In the Molden file the last frame is not a computed geometry but the one the optimizer proposes next, and PathVibViz draws it as an open marker; leave it out when you quote an energy.
+And the files hold the energies of a state-averaged calculation, at the level of the RASSCF step, without the correction of perturbation theory.</p>
+<h2 id="an-optimization-of-a-path-not-of-a-point">An optimization of a path, not of a point<a class="headerlink" href="#an-optimization-of-a-path-not-of-a-point" title="Permanent link">&para;</a></h2>
+<p>One more calculation belongs here: the minimum-energy path (MEP) that leaves the Franck–Condon point on the first excited state. An optimization looks only for the end of the walk; a path calculation
+takes short steps of a fixed size and keeps the points between them, so the walk itself is the result. You read it in the section <strong>Path</strong> of PathVibViz, which
+<a href="../../tools/pathvibviz/irc-and-mep-path/">IRC and MEP paths</a> describes. <a href="../chapter-11-the-photochemical-funnel/">Chapter 11</a> uses it to ask where the excited molecule goes.</p>
+<p>Load <code>azobenzene_trans_s1_mep.slapaf.h5</code>. The section <strong>Path</strong> shows the converged points only: according to the campaign there are <strong>3 path points</strong>, after the starting point. The energy of the followed state is −569.20896751 Eh at the
+Franck–Condon point and falls from −569.23156761 Eh at the first path point to −569.24294080 Eh at the last, 7.14 kcal/mol (calculated from the campaign's two energies). The file holds 42 geometries, one for each SLAPAF cycle, which is far more than the 3 path
+points: between two points the optimizer needs many cycles, and the slider of the section <strong>Frame</strong> walks all of them, while the buttons of the section <strong>Path</strong> walk the 3. The Molden file <code>azobenzene_trans_s1_mep.mep.molden</code> holds the Franck–Condon point and the 3 path points (4 frames), and <code>azobenzene_trans_s1_mep.geo.molden</code>
+the 42 cycles. The structure of the last cycle is in <code>azobenzene_trans_s1_mep_end.xyz</code>; load it in <a href="../../tools/molviz/">MolViz</a> if you want to measure it.</p>
+<p>How does the end of the path compare with the S₁ minimum of the optimization above? The campaign compared them: the energy is −569.24294080 Eh against −569.24294269 Eh, the N=N bond 1.2546 Å against 1.2546 Å, the C–N=N angles 128.3° and 128.2° against 128.27° and 128.19°,
+the C–N bonds 1.3721 and 1.3711 Å against 1.3721 and 1.3710 Å, and the S₁−S₀ gap 1.960 eV against 1.961 eV. The torsion is −178.3° against 179.92°, about 1.7° from planar, which was not examined. So the path ends where the optimization of S₁ ends: the two walks find the same minimum.</p>
+<p>Three cautions. Three path points is a short path, and it is the path of a step size that worked after two others did not: a smaller step and a larger one gave no usable path, and the campaign has not established why. The comparison of the numbers above was made by the campaign, and
+its script was not run on this file. And this is the path of the followed state at the RASSCF level, with the caveats of the rest of the chapter. It was not looked at on a screen when this chapter was written, so check the figures against the section <strong>Path</strong> yourself.</p>
 <h2 id="data-files-this-chapter-needs">Data files this chapter needs<a class="headerlink" href="#data-files-this-chapter-needs" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>azobenzene_trans_s0_opt.slapaf.h5</code>: optimization of the trans ground-state minimum. <em>Present; see <a href="../../example-files/">Example files</a>.</em></li>
 <li><code>azobenzene_trans_s0_opt.geo.molden</code>: the same optimization as a Molden geometry series. <em>Present; see <a href="../../example-files/">Example files</a>.</em></li>
 <li><code>azobenzene_trans_s1_opt.slapaf.h5</code>: optimization of the excited-state minimum. <em>Present; see <a href="../../example-files/">Example files</a>.</em></li>
 <li><code>azobenzene_trans_bright_min.slapaf.h5</code>, <code>azobenzene_trans_bright_min.geo.molden</code> and <code>azobenzene_trans_bright_min.xyz</code>: the optimization of the bright-state minimum, with state tracking, and its structure. <em>Present; see <a href="../../example-files/">Example files</a>.</em></li>
+<li><code>azobenzene_trans_s1_mep.slapaf.h5</code>, <code>azobenzene_trans_s1_mep.mep.molden</code>, <code>azobenzene_trans_s1_mep.geo.molden</code> and <code>azobenzene_trans_s1_mep_end.xyz</code>: the minimum-energy path on the first excited state, its Molden files and its end point. <em>Present; see <a href="../../example-files/">Example files</a>.</em></li>
 </ul>
 
 

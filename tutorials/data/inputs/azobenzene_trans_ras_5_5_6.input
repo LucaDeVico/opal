@@ -6,7 +6,7 @@
 &SEWARD
 &RASSCF
   Spin = 1
-  FileOrb = $InputDir/t02_step1.rasscf.h5
+  FileOrb = $InputDir/azobenzene_trans_ras_9_0_7.h5
   Inactive = 39
   Ras1 = 5
   Ras2 = 5

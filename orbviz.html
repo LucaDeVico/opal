@@ -1016,7 +1016,7 @@ input[type=number].iso-box{width:76px;flex-shrink:0}
 // flatMap is ES2019 and is a *method*, so no parser rejects it — the worker
 // measured as ES2015 syntactically while being ES2019 at runtime
 // (Chrome 69 / Firefox 62 / Safari 12). See audit_check_render_gating.md §8.7.
-const ORBVIZ_VERSION = 'v0.98';
+const ORBVIZ_VERSION = 'v0.99';
 
 //@@OPAL-SHARED:BEGIN citation@@
 const CITE = (() => {
@@ -2150,6 +2150,9 @@ function toggleSect(el){
 }
 function triggerFileOpen(){document.getElementById('file-input').click()}
 function setStatus(msg){document.getElementById('status-bar').textContent=msg}
+// The small line under the Quality selector. Every way a computation ends (surface drawn,
+// failure, file replaced) must put new text here, or the last progress message stays.
+function setComputeStatus(msg){const el=document.getElementById('compute-status');if(el)el.textContent=msg}
 function showLoading(msg,sub=''){
   document.getElementById('loading').classList.remove('hidden');
   document.getElementById('loading-msg').textContent=msg;
@@ -4508,6 +4511,9 @@ function disposeSession(){
   if(APP.workerBlobUrl){ URL.revokeObjectURL(APP.workerBlobUrl); APP.workerBlobUrl=null; }
   APP.workerBusy=false;
   APP.workerQueue=[];
+  // The terminated worker can no longer end its computation, so its progress text and bar go now.
+  setComputeStatus('');
+  setProgress(100);
 
   // 1. Isosurface meshes (orbitals, density, diff)
   disposeIsosurfaces();
@@ -8059,6 +8065,7 @@ function initWorker(){
       const{verts,norms,sizes}=e.data;
       isoApply('density',e.data.isoInfo);
       renderDensityFromData(verts,norms,sizes);
+      setComputeStatus('Density surface ready');
       setProgress(100);
       APP.workerBusy=false;
       processWorkerQueue();
@@ -8067,19 +8074,26 @@ function initWorker(){
       const{posVerts,posNorms,posSizes,negVerts,negNorms,negSizes}=e.data;
       isoApply('difference',e.data.isoInfo);
       renderDiffFromData(posVerts,posNorms,posSizes,negVerts,negNorms,negSizes);
+      setComputeStatus('Density difference surface ready');
       setProgress(100);
       APP.workerBusy=false;
       processWorkerQueue();
     }
     else if(type==='ERROR'){
       notify('Worker error: '+e.data.msg,'err');
+      setComputeStatus('Computation failed');
+      setStatus('✗ Computation failed: '+e.data.msg);
+      setProgress(100);
       APP.workerBusy=false;
       processWorkerQueue();
     }
   };
-  
+
   APP.worker.onerror=function(err){
     notify('Worker error: '+err.message,'err');
+    setComputeStatus('Computation failed');
+    setStatus('✗ Computation failed: '+err.message);
+    setProgress(100);
     APP.workerBusy=false;
   };
   

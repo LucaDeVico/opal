@@ -855,7 +855,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -890,7 +890,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -925,7 +925,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -960,7 +960,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1004,7 +1004,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1029,7 +1029,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1811,7 +1811,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -2056,7 +2056,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -2270,7 +2270,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -3233,7 +3233,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -4137,6 +4137,8 @@
       
         
       
+        
+      
     
     
     
@@ -4675,6 +4677,41 @@
   
   
     <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/geodiff/relaxed-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Constraints for a relaxed scan
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -6929,7 +6966,7 @@
     <div class="admonition warning opal-draft-notice">
       <p class="admonition-title">Draft</p>
       <p>This page is not finished
-        (status: <strong>stub</strong>). It may be incomplete, and its steps have not
+        (status: <strong>draft</strong>). It may be incomplete, and its steps have not
         all been checked in the tool.</p>
     </div>
   
@@ -6939,26 +6976,41 @@
 
 <h1 id="chapter-12-making-the-figures">Chapter 12: Making the figures<a class="headerlink" href="#chapter-12-making-the-figures" title="Permanent link">&para;</a></h1>
 <h2 id="the-question">The question<a class="headerlink" href="#the-question" title="Permanent link">&para;</a></h2>
-<p>Publication images and animations.</p>
+<p>You have a molecule, a spectrum, a path and an intersection. How do you turn each of them into a figure for a slide or a paper, so that you can make it again tomorrow, with a small change, and so that someone else can make the same one?</p>
+<p>Each tool of the suite saves what it shows in the forms that suit it. This chapter takes the pictures of the earlier chapters one by one and says which export gives each, and what to set first. It adds no calculation and no number.</p>
 <h2 id="what-you-do">What you do<a class="headerlink" href="#what-you-do" title="Permanent link">&para;</a></h2>
+<p>Choose the figure, then follow the page of the tool that makes it.</p>
 <ol>
-<li><a href="../../common/export-images/">Export images (PNG and SVG)</a></li>
-<li><a href="../../common/export-gif/">Export an animated GIF</a></li>
-<li><a href="../../tools/molbuild/export-2d-images/">MolBuild: Export the 2D drawing</a></li>
-<li><a href="../../tools/rassiviz/spectrum-export/">RassiViz: Export the spectrum</a></li>
-<li><a href="../../tools/pathvibviz/export-plots/">PathVibViz: Export plots</a></li>
-<li><a href="../../tools/orbviz/save-and-load-state/">OrbViz: Save and load a state</a></li>
-<li><a href="../../tools/rassiviz/save-and-load-state/">RassiViz: Save and load a state</a></li>
-<li><a href="../../tools/pathvibviz/save-and-load-state/">PathVibViz: Save and load a state</a></li>
-<li><a href="../../tools/molviz/sessions/">MolViz: Sessions</a></li>
+<li><a href="../../common/export-images/"><strong>Export images (PNG and SVG)</strong></a>. The picture of a molecule in the 3D view of MolViz, OrbViz, RassiViz, GeoDiff or PathVibViz: the structures of <a href="../chapter-09-what-changes-on-excitation/">chapter 9</a>, the
+   orbitals of <a href="../chapter-06-choosing-orbitals/">chapter 6</a>, the density of <a href="../chapter-07-excited-states/">chapter 7</a>. Choose <strong>PNG</strong> for a slide, and one of the two <strong>SVG</strong> forms for a figure you want to edit; the page says what each one is.</li>
+<li><a href="../../common/export-gif/"><strong>Export an animated GIF</strong></a>. A molecule that turns, or the vibration of the imaginary mode of <a href="../chapter-10-the-thermal-way-back/">chapter 10</a>, recorded as a short movie.</li>
+<li><a href="../../tools/molbuild/export-2d-images/"><strong>MolBuild: Export the 2D drawing</strong></a>. The drawings of the two isomers of <a href="../chapter-02-building-the-two-isomers/">chapter 2</a>, as a PNG or as an SVG.</li>
+<li><a href="../../tools/rassiviz/spectrum-export/"><strong>RassiViz: Export the spectrum</strong></a>. The spectrum of chapter 7, as a PNG, as an SVG or as a Gnuplot set of files for a paper.</li>
+<li><a href="../../tools/pathvibviz/export-plots/"><strong>PathVibViz: Export plots</strong></a>. The energy, gradient and step plots of <a href="../chapter-08-following-optimizations/">chapter 8</a>, and the plot of a measurement along a path, as a PNG, an SVG or a ZIP for Gnuplot.</li>
+<li><a href="../../tools/orbviz/save-and-load-state/"><strong>OrbViz: Save and load a state</strong></a>. A state file keeps the way a picture looks, so that you come back to the same figure, or draw the same figure of another molecule.</li>
+<li><a href="../../tools/rassiviz/save-and-load-state/"><strong>RassiViz: Save and load a state</strong></a>. The same for RassiViz.</li>
+<li><a href="../../tools/pathvibviz/save-and-load-state/"><strong>PathVibViz: Save and load a state</strong></a>. The same for PathVibViz.</li>
+<li><a href="../../tools/molviz/sessions/"><strong>MolViz: Sessions</strong></a>. The same idea for MolViz, which keeps the whole scene, atoms included, under a name or in a file.</li>
 </ol>
-<p>Planned content: Export pages of every tool, view state where available.</p>
 <h2 id="what-you-should-see">What you should see<a class="headerlink" href="#what-you-should-see" title="Permanent link">&para;</a></h2>
 <div class="opal-shot-placeholder">
-Planned image: chapter-12.png; to be specified when the chapter is written.
+Planned image: chapter-12.png; the figures of the case study side by side as files: a molecule as a PNG, the spectrum, a convergence plot and the 2D drawing of an isomer, each as exported.
 </div>
 
+<p>A good way to find out what the exports do is to make one figure of each kind from the files of the case study and open it away from the tool. The page of each export says where the file goes and how it is named, and the main things to see are these.</p>
+<ul>
+<li><strong>What the file holds.</strong> An image of the 3D view holds the view and not the panels. A plot holds the plot as it is on the screen, and always drawn dark on white; the same is true of the exported spectrum.
+  The 2D drawings of MolBuild are drawn for a dark background, so the bonds look faint on white paper, and the page says what to do about it.</li>
+<li><strong>What you can edit afterwards.</strong> A PNG is made of pixels and cannot be edited. One of the SVG forms of the 3D view is the same picture wrapped in a file; the other is drawn again from the atoms and bonds and can be edited part by part in a vector program. The page says which is which.</li>
+<li><strong>What you can redo.</strong> The state files of OrbViz, RassiViz and PathVibViz record the settings and not the data (the page of PathVibViz says so for its file); a MolViz session keeps the atoms too. To reproduce a figure from a state file, keep the data file (an example file of the case study, or your own) <strong>and</strong> the state file together.</li>
+</ul>
 <h2 id="what-it-tells-you">What it tells you<a class="headerlink" href="#what-it-tells-you" title="Permanent link">&para;</a></h2>
+<p>This chapter is about practice, not about chemistry, and it has a few rules that the pages state and that are worth keeping in mind.</p>
+<p><strong>Make the figure from the original file, and note its name.</strong> The name of an exported file comes from the file you opened, so a figure keeps a trace of its source. For the case study, the sources are the files named in the chapters.</p>
+<p><strong>Set the options before you export.</strong> The look of an SVG, the background, the size of a GIF, the profile and the width of a spectrum are all fixed at the moment of export. They are not repaired afterwards.</p>
+<p><strong>Look at the file, not at the screen.</strong> A transparent background that looks right in the tool can look dark on a dark page, and an exported plot has its own colours. Open the file in the program where it will be used.</p>
+<p><strong>An animated GIF costs memory.</strong> Many frames, a large width and supersampling all make the encoding slower and the file larger; the page lists the limits and what to do on an iPhone or iPad, where a second tap saves the file.</p>
+<p>No gate shows how a figure looks. The pictures that this tutorial uses are taken by a script from the example files for the beta, and are retaken once before the first release of the suite.</p>
 <h2 id="data-files-this-chapter-needs">Data files this chapter needs<a class="headerlink" href="#data-files-this-chapter-needs" title="Permanent link">&para;</a></h2>
 <p>None.</p>
 

@@ -1651,7 +1651,7 @@ const HDF5 = (() => {
 // Recorded rollbacks; history is not rewritten. It is now surfaced in the
 // toolbar badge and written into the SVG, saved-state and spectrum exports.
 // v0.90: an info button next to Theme opens the shared how-to-cite window; the SVG descriptions, the saved state's generator field and the spectrum files add the DOI line while a reference has one.
-const RASSIVIZ_VERSION = 'v0.91';
+const RASSIVIZ_VERSION = 'v0.92';
 
 //@@OPAL-SHARED:BEGIN citation@@
 const CITE = (() => {
@@ -4685,6 +4685,8 @@ function disposeSession(){
   state.tdFlat=null;state.edipFlat=null;state.bfIds=null;
   state.symDens=null;state.densityRefusal=null;state.comNote=null;state.densAutoNote=null;
   { const dc=document.getElementById('dens-cost'); if(dc)dc.textContent=''; }
+  // The terminated worker can no longer end its computation: its percentage goes now.
+  { const dt=document.getElementById('density-timer'); if(dt)dt.textContent=''; }
   state.primData=null;state.primIds=null;state.sfsEnergies=null;
   state.densPosVerts=null;state.densPosNorms=null;
   state.densNegVerts=null;state.densNegNorms=null;

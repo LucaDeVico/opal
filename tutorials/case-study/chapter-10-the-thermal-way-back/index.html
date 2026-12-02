@@ -855,7 +855,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -890,7 +890,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -934,7 +934,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -959,7 +959,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1070,7 +1070,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1105,7 +1105,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1811,7 +1811,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -2056,7 +2056,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -2270,7 +2270,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -3233,7 +3233,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -4137,6 +4137,8 @@
       
         
       
+        
+      
     
     
     
@@ -4675,6 +4677,41 @@
   
   
     <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/geodiff/relaxed-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Constraints for a relaxed scan
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -6929,7 +6966,7 @@
     <div class="admonition warning opal-draft-notice">
       <p class="admonition-title">Draft</p>
       <p>This page is not finished
-        (status: <strong>stub</strong>). It may be incomplete, and its steps have not
+        (status: <strong>draft</strong>). It may be incomplete, and its steps have not
         all been checked in the tool.</p>
     </div>
   
@@ -6939,33 +6976,61 @@
 
 <h1 id="chapter-10-the-thermal-way-back">Chapter 10: The thermal way back<a class="headerlink" href="#chapter-10-the-thermal-way-back" title="Permanent link">&para;</a></h1>
 <h2 id="the-question">The question<a class="headerlink" href="#the-question" title="Permanent link">&para;</a></h2>
-<p>The cis→trans transition state (rotation vs inversion).</p>
-<div class="admonition note">
-<p class="admonition-title">Waits for PathVibViz</p>
-<p>The text of this chapter waits for the corresponding PathVibViz phase to be confirmed on a device.</p>
-</div>
+<p>The cis isomer lies above the trans one and goes back to it in the dark. Between the two there is a transition state, and for azobenzene two routes are candidates: the molecule can <strong>rotate</strong> about the N=N bond,
+or the C–N=N angle can open towards 180° at one nitrogen atom, the <strong>inversion</strong>. Which transition state do you find, and how do you know that what you found is a transition state?</p>
+<p><a href="../chapter-09-what-changes-on-excitation/">Chapter 9</a> sets up a relaxed scan between the two minima with GeoDiff. The two routes complement each other: the scan gives an energy profile
+along the change and its highest point, from geometry alone; the search of this chapter locates the transition state itself, and the frequency calculation proves it with one imaginary frequency,
+which is where the barrier comes from.</p>
 <h2 id="what-you-do">What you do<a class="headerlink" href="#what-you-do" title="Permanent link">&para;</a></h2>
+<p>First you prepare the search, then you read its result, then you look at the frequencies.</p>
 <ol>
-<li><a href="../../tools/intcoords/load-structure/">IntCoords: Load a structure</a></li>
-<li><a href="../../tools/intcoords/select-atoms/">IntCoords: Select atoms</a></li>
-<li><a href="../../tools/intcoords/reaction-coordinate-presets/">IntCoords: Reaction-coordinate presets</a></li>
-<li><a href="../../tools/intcoords/reaction-coordinate-terms/">IntCoords: Reaction-coordinate terms</a></li>
-<li><a href="../../tools/intcoords/output/">IntCoords: Copy or save the block</a></li>
-<li><a href="../../tools/pathvibviz/irc-and-mep-path/">PathVibViz: IRC and MEP paths</a></li>
-<li><a href="../../tools/pathvibviz/vibrations/">PathVibViz: Vibrations</a></li>
+<li><a href="../../tools/intcoords/load-structure/"><strong>Load a structure</strong></a>. In <a href="../../tools/intcoords/">IntCoords</a>, load <code>azobenzene_ts_guess.xyz</code>. It is the trans ground-state structure of chapter 8 with the torsion about N=N twisted by 85°, as its comment line says, which is about halfway
+   between the trans and the cis structures.</li>
+<li><a href="../../tools/intcoords/select-atoms/"><strong>Select atoms</strong></a>. Click the four atoms of the torsion, in order: C4, N1, N2, C3.</li>
+<li><a href="../../tools/intcoords/reaction-coordinate-terms/"><strong>Reaction-coordinate terms</strong></a>. Add the four atoms as a dihedral term. This is the reaction coordinate that SLAPAF will follow uphill along the rotation route. The presets
+   of <a href="../../tools/intcoords/reaction-coordinate-presets/">the page on presets</a> are made for two bonds and do not apply to a torsion. Which coordinate the finished search used is not recorded in the
+   campaign's summary, so this step is a way to build such a block, not a copy of the block that was run.</li>
+<li><a href="../../tools/intcoords/output/"><strong>Copy or save the block</strong></a>. Tick the option that shows the surrounding &amp;SLAPAF lines of a transition-state search, and copy the block into the input of the search.</li>
+<li><a href="../../tools/pathvibviz/irc-and-mep-path/"><strong>IRC and MEP paths</strong></a>. This page shows how to read a path that leaves a transition state. Load <code>azobenzene_ts_irc.slapaf.h5</code> and follow the passage of the chapter on the IRC.</li>
+<li><a href="../../tools/pathvibviz/vibrations/"><strong>Vibrations</strong></a>. Load <code>azobenzene_ts_freq.molden</code> in <a href="../../tools/pathvibviz/">PathVibViz</a>, open the section <strong>Vibrations</strong>, and click the row with the imaginary frequency.</li>
 </ol>
-<p>Planned content: IntCoords: internal coordinates for the TS search; PathVibViz: TS search, IRC, imaginary mode.</p>
+<p>To read the search itself, load <code>azobenzene_ts_search.slapaf.h5</code> in PathVibViz, as in <a href="../chapter-08-following-optimizations/">chapter 8</a>.</p>
 <h2 id="what-you-should-see">What you should see<a class="headerlink" href="#what-you-should-see" title="Permanent link">&para;</a></h2>
 <div class="opal-shot-placeholder">
-Planned image: chapter-10.png; to be specified when the chapter is written.
+Planned image: chapter-10.png; PathVibViz with `azobenzene_ts_freq.molden` loaded and the imaginary mode swung to one end, with its arrows.
 </div>
 
+<p><strong>The guess.</strong> In IntCoords the guess is a twisted molecule: its bond lengths and angles are those of the ground-state structure of chapter 8 (N=N 1.2348 Å, C–N 1.4143 Å, C–N=N 115.69°) and its C–N=N–C torsion has a size of about 95°, measured on the file with a script. The block that IntCoords writes is a block of internal coordinates for SLAPAF. It is not checked here against the input that was run.</p>
+<p><strong>The search.</strong> The search converged to a transition-state structure, according to the campaign: the S₀ energy is −569.26704222 Eh, the N=N bond is 1.3275 Å, the C–N=N angles are 119.65° and 117.83°, and the torsion C–N=N–C is −86.43° (in the sign SLAPAF uses).
+The file holds 20 frames, where the campaign counts 19 iterations; the difference is not explained here. The torsion at the transition state is close to 90°: the route is the rotation.</p>
+<p><strong>The frequencies.</strong> The file <code>azobenzene_ts_freq.molden</code> lists 66 frequencies (3 × 24 − 6), read from the file with a script. One is imaginary: −644.35 cm⁻¹ in the file, i644.35 cm⁻¹ in the campaign's record, and in the list of PathVibViz, as 644.35 followed by <em>i</em>. The next are 63.6, 71.4, 77.1, 184.0 and 202.6 cm⁻¹. The imaginary frequency belongs to the motion along which the energy falls on both sides of the structure, and not to a vibration that brings the molecule back.
+Click its row and watch the swing: you should see the molecule turn about the N=N bond, the way of the reaction, and not a bend of one C–N=N angle. This was not looked at on a screen when the chapter was written, so check it yourself; if the motion is a bend, the structure is not
+the rotation transition state this chapter says it is.</p>
 <h2 id="what-it-tells-you">What it tells you<a class="headerlink" href="#what-it-tells-you" title="Permanent link">&para;</a></h2>
+<p><strong>The barrier.</strong> The energies of the campaign give the heights at the level of this calculation: the transition state lies 43.44 kcal/mol above the trans minimum (−569.33626565 Eh) and 31.39 kcal/mol above the cis structure (−569.31707105 Eh), both calculated from the energies
+and the factor of 627.5095. These are differences of state-averaged RASSCF energies at three optimized structures, without the zero-point energy, without the correction of perturbation theory and with a modest basis set: they teach you how a barrier
+is read out and are not a prediction of the real barrier of azobenzene. The cis structure, moreover, has no Hessian of its own (see <a href="../chapter-09-what-changes-on-excitation/">chapter 9</a>).
+The number is consistent with the scan of chapter 9: its highest point, 53.07 kcal/mol above the trans minimum, lies 9.63 kcal/mol above the transition state.</p>
+<p><strong>One imaginary frequency.</strong> A structure where the forces vanish can be a minimum, a transition state or something higher. The frequency calculation tells them apart: all real frequencies for a minimum, exactly one imaginary for a transition state. Here there is
+exactly one, and the next frequency is 63.6 cm⁻¹. It is the evidence that the structure is a first-order saddle point. The frequencies were computed numerically, which took a long time (2 d 9 h, the campaign records), which is why the tutorial gives you the result.</p>
+<p><strong>Rotation or inversion.</strong> The search of this chapter was started on the rotation route and found a transition state with a torsion of −86.43°; the C–N=N angles stayed at about 118°–120°, nowhere near the linear value of the inversion route. An attempt at the inversion route
+stopped when SLAPAF reached its cap of 40 cycles, without converging, so the campaign has no inversion transition state, and <strong>that is not evidence that none exists</strong>.</p>
+<p><strong>The IRC.</strong> A frequency calculation says that the saddle point is one, and not that it connects the trans and the cis structures. For that you follow the path downhill from it in both directions, an intrinsic reaction coordinate (IRC), which
+<a href="../../tools/pathvibviz/irc-and-mep-path/">PathVibViz</a> shows as a plot of the energy against the path length. 
+Load <code>azobenzene_ts_irc.slapaf.h5</code>; its section <strong>Path</strong> shows the starting point, which is the transition state, and two branches, each as its own line on one side of it. The numbers are the campaign's. The starting point has the torsion C–N=N–C at −86.4°, the N=N bond at 1.3275 Å and the energy −569.26704 Eh.
+<strong>One branch</strong> has 12 path points, from −569.27584 to −569.33722 Eh, a fall of 38.52 kcal/mol from its first point, and ends at a torsion of −177.5° with N=N at 1.2361 Å: it is the way down to the trans side. <strong>The other</strong> has 6 path points, from −569.28140 to −569.31155 Eh, a fall of 18.92 kcal/mol, and
+ends at a torsion of <strong>−6.0°</strong> with N=N at 1.2348 Å: it goes towards the cis side. Which of the two PathVibViz calls forward and which backward is decided by the order in the file (see its page), so read the two ends from the plot and the numbers and not from the names.
+The Molden file <code>azobenzene_ts_irc.irc.molden</code> holds the path points of both legs, but the Path section needs the HDF5 file.</p>
+<p>What this shows, and what it does not. The path leaves the saddle point towards both isomers, one end reaching a planar trans geometry: that is the evidence you wanted that the transition state connects the two sides. <strong>The cis branch stops at −6.0°, before the cis minimum</strong>: the last gap between S₁ and S₀ is 3.409 eV, and the campaign did not check why the branch ended there.
+So the IRC shows the way down to the cis side only part of the way, and the file does not say why; the run output would. One more number is not explained: the energy at the end of the trans branch lies about 0.6 kcal/mol below the energy of the trans minimum of chapter 8 (−569.33627 Eh as the campaign records it); the campaign has not explained it, so do not
+build an argument on it. A second run on one process gave the same path (same number of points per branch, same end geometries). Earlier attempts of the IRC ended with a message about numbers that are not numbers (NaN) or with no IRC vector, and the campaign does not know why the successful run did not; that a smaller largest step helped is not established.
+This was not looked at on a screen when the chapter was written, so check the figures against the section <strong>Path</strong> yourself.</p>
 <h2 id="data-files-this-chapter-needs">Data files this chapter needs<a class="headerlink" href="#data-files-this-chapter-needs" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>azobenzene_ts_guess.xyz</code>: starting guess for the cis to trans transition-state search. <em>Present; see <a href="../../example-files/">Example files</a>.</em></li>
 <li><code>azobenzene_ts_search.slapaf.h5</code>: transition-state search (the search only; it holds no IRC). <em>Present; see <a href="../../example-files/">Example files</a>.</em></li>
 <li><code>azobenzene_ts_freq.molden</code>: frequencies at the transition state (the imaginary mode). <em>Present; see <a href="../../example-files/">Example files</a>.</em></li>
+<li><code>azobenzene_ts_irc.slapaf.h5</code> and <code>azobenzene_ts_irc.irc.molden</code>: the intrinsic reaction coordinate from the transition state, both branches (the cis one incomplete). <em>Present; see <a href="../../example-files/">Example files</a>.</em></li>
 </ul>
 
 

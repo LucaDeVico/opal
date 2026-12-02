@@ -850,7 +850,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -885,7 +885,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -920,7 +920,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -955,7 +955,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -990,7 +990,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1696,7 +1696,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -1941,7 +1941,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -2155,7 +2155,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -3118,7 +3118,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -4022,6 +4022,8 @@
       
         
       
+        
+      
     
     
     
@@ -4560,6 +4562,41 @@
   
   
     <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools/geodiff/relaxed-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Constraints for a relaxed scan
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -6915,7 +6952,7 @@
 <p>The method, active space and basis set were chosen so that the calculations run quickly; the results are for tutorial purposes and may differ from published values, including the authors' own.</p>
 <h2 id="how-the-files-were-produced">How the files were produced<a class="headerlink" href="#how-the-files-were-produced" title="Permanent link">&para;</a></h2>
 <p>OpenMolcas build: <code>v26.10-164-g3bb7bcd61-dirty</code>, the version string stored inside the result files (the trailing word says the source tree had local changes).</p>
-<p>Each file belongs to the geometry the calculation used for it, and the geometries differ: the SCF and the first RAS step (9/0/7) were run on the MolBuild structure of trans-azobenzene, while the second RAS step (5/&#8538;) and the RASSI file were run at the trans ground-state minimum. The inputs name their structure and orbital files as they were called when the calculations ran, so rename those names in the <code>Coord</code> and <code>FileOrb</code> lines before rerunning one. The second RAS input starts from the orbitals of an earlier step run at the ground-state minimum (the <code>FileOrb</code> line names <code>t02_step1.rasscf.h5</code>); that file is not among the example files, so this input cannot be rerun as it stands.</p>
+<p>Each file belongs to the geometry the calculation used for it, and the geometries differ: the SCF and the first RAS step (9/0/7) were run on the MolBuild structure of trans-azobenzene, while the second RAS step (5/&#8538;) and the RASSI file were run at the trans ground-state minimum. The inputs name their structure files as they were called when the calculations ran, so rename those names in the <code>Coord</code> lines before rerunning one. The first RAS input also names its orbital file (<code>FileOrb</code>) as it was called then. The second RAS input starts from the orbitals of the first RAS step, <code>azobenzene_trans_ras_9_0_7.h5</code>, which is among the example files; that step was run at the MolBuild structure, not at the ground-state minimum, so the starting orbitals differ from those of the calculation behind the RASSI file. This input was not rerun in OpenMolcas after its <code>FileOrb</code> line was changed.</p>
 <h2 id="downloading">Downloading<a class="headerlink" href="#downloading" title="Permanent link">&para;</a></h2>
 <p>A file that exists is linked by its name in the table below, and its size is shown. The inputs and the
 structures (<code>.xyz</code>) of a chapter are also offered as one ZIP, so that a chapter's files can be fetched in one
@@ -6924,7 +6961,7 @@ not kept with the others: its name links to its own download address. The folder
 <code>README.md</code> with the OpenMolcas build, how to rerun an input, and the licence of the data (CC BY 4.0).</p>
 <p>A file that is only planned has no link, and a chapter with no input or structure file yet has no ZIP.</p>
 <h2 id="files">Files<a class="headerlink" href="#files" title="Permanent link">&para;</a></h2>
-<p>Twenty-three files are present. The calculations of the
+<p>Thirty files are present. The calculations of the
 minimum-energy path on the excited state (S1) and of the reaction path that leaves the transition state (the IRC) were still
 running when these files were collected, and their results are not here yet.</p>
 <p>Chapter ZIPs: <a href="../data/zips/opal-chapter-02_inputs-and-structures.zip">chapter 2</a>, <a href="../data/zips/opal-chapter-03_inputs-and-structures.zip">chapter 3</a>, <a href="../data/zips/opal-chapter-04_inputs-and-structures.zip">chapter 4</a>, <a href="../data/zips/opal-chapter-05_inputs-and-structures.zip">chapter 5</a>, <a href="../data/zips/opal-chapter-06_inputs-and-structures.zip">chapter 6</a>, <a href="../data/zips/opal-chapter-07_inputs-and-structures.zip">chapter 7</a>, <a href="../data/zips/opal-chapter-08_inputs-and-structures.zip">chapter 8</a>, <a href="../data/zips/opal-chapter-09_inputs-and-structures.zip">chapter 9</a>, <a href="../data/zips/opal-chapter-10_inputs-and-structures.zip">chapter 10</a>.</p>
@@ -6998,10 +7035,10 @@ running when these files were collected, and their results are not here yet.</p>
 </tr>
 <tr>
 <td><a href="../data/inputs/azobenzene_trans_ras_5_5_6.input"><code>azobenzene_trans_ras_5_5_6.input</code></a></td>
-<td>Second RAS step (5/&#8538; orbitals, 2 holes, 2 electrons, 5 roots) followed by RASSI and RMS-CASPT2, run at the trans ground-state minimum (<code>azobenzene_trans_s0_min.xyz</code>); it reads its structure and starting orbitals under the names they had when it was run, not the names of this folder</td>
+<td>Second RAS step (5/&#8538; orbitals, 2 holes, 2 electrons, 5 roots) followed by RASSI and RMS-CASPT2, run at the trans ground-state minimum (<code>azobenzene_trans_s0_min.xyz</code>); it reads its structure under the name it had when it was run (<code>s0_min.xyz</code>, not the name in this folder), and its starting orbitals from <code>azobenzene_trans_ras_9_0_7.h5</code> of this folder</td>
 <td>Written for the tutorial</td>
 <td><a href="../case-study/chapter-06-choosing-orbitals/">chapter 6</a>, <a href="../case-study/chapter-07-excited-states/">chapter 7</a></td>
-<td>441 bytes</td>
+<td>451 bytes</td>
 <td>present</td>
 </tr>
 <tr>
@@ -7104,7 +7141,7 @@ running when these files were collected, and their results are not here yet.</p>
 <td><a href="../data/files/azobenzene_ts_search.slapaf.h5"><code>azobenzene_ts_search.slapaf.h5</code></a></td>
 <td>Transition-state search (the search only; it holds no IRC)</td>
 <td>OpenMolcas SLAPAF</td>
-<td><a href="../case-study/chapter-10-the-thermal-way-back/">chapter 10</a></td>
+<td><a href="../case-study/chapter-09-what-changes-on-excitation/">chapter 9</a>, <a href="../case-study/chapter-10-the-thermal-way-back/">chapter 10</a></td>
 <td>268.6 kB</td>
 <td>present</td>
 </tr>
@@ -7122,6 +7159,110 @@ running when these files were collected, and their results are not here yet.</p>
 <td>OpenMolcas SLAPAF</td>
 <td><a href="../case-study/chapter-11-the-photochemical-funnel/">chapter 11</a></td>
 <td>525.2 kB</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/inputs/azobenzene_scan_constraints.txt"><code>azobenzene_scan_constraints.txt</code></a></td>
+<td>The <code>&amp;GATEWAY</code> constraints of the five points of the relaxed scan between the trans and cis azobenzene minima, as GeoDiff v0.89 wrote them, copied unchanged</td>
+<td>GeoDiff v0.89, from <code>azobenzene_trans_s0_min.xyz</code> and <code>azobenzene_cis_s0_min.xyz</code></td>
+<td><a href="../case-study/chapter-09-what-changes-on-excitation/">chapter 9</a></td>
+<td>1.5 kB</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/files/azobenzene_scan_p1.xyz"><code>azobenzene_scan_p1.xyz</code></a></td>
+<td>Point 1 of the relaxed scan: the geometry of the last SLAPAF cycle of the constrained optimization</td>
+<td>OpenMolcas SLAPAF, constrained optimization with the constraints of <code>azobenzene_scan_constraints.txt</code></td>
+<td><a href="../case-study/chapter-09-what-changes-on-excitation/">chapter 9</a></td>
+<td>1.1 kB</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/files/azobenzene_scan_p2.xyz"><code>azobenzene_scan_p2.xyz</code></a></td>
+<td>Point 2 of the relaxed scan: the geometry of the last SLAPAF cycle of the constrained optimization</td>
+<td>OpenMolcas SLAPAF, constrained optimization with the constraints of <code>azobenzene_scan_constraints.txt</code></td>
+<td><a href="../case-study/chapter-09-what-changes-on-excitation/">chapter 9</a></td>
+<td>1.1 kB</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/files/azobenzene_scan_p3.xyz"><code>azobenzene_scan_p3.xyz</code></a></td>
+<td>Point 3 of the relaxed scan: the geometry of the last SLAPAF cycle of the constrained optimization</td>
+<td>OpenMolcas SLAPAF, constrained optimization with the constraints of <code>azobenzene_scan_constraints.txt</code></td>
+<td><a href="../case-study/chapter-09-what-changes-on-excitation/">chapter 9</a></td>
+<td>1.1 kB</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/files/azobenzene_scan_p4.xyz"><code>azobenzene_scan_p4.xyz</code></a></td>
+<td>Point 4 of the relaxed scan: the geometry of the last SLAPAF cycle of the constrained optimization</td>
+<td>OpenMolcas SLAPAF, constrained optimization with the constraints of <code>azobenzene_scan_constraints.txt</code></td>
+<td><a href="../case-study/chapter-09-what-changes-on-excitation/">chapter 9</a></td>
+<td>1.1 kB</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/files/azobenzene_scan_p5.xyz"><code>azobenzene_scan_p5.xyz</code></a></td>
+<td>Point 5 of the relaxed scan: the geometry of the last SLAPAF cycle of the constrained optimization</td>
+<td>OpenMolcas SLAPAF, constrained optimization with the constraints of <code>azobenzene_scan_constraints.txt</code></td>
+<td><a href="../case-study/chapter-09-what-changes-on-excitation/">chapter 9</a></td>
+<td>1.1 kB</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/files/azobenzene_scan_energies.csv"><code>azobenzene_scan_energies.csv</code></a></td>
+<td>Energy table of the five points of the relaxed scan</td>
+<td>Campaign energy table (S0 and S1 energies of the five constrained optimizations)</td>
+<td><a href="../case-study/chapter-09-what-changes-on-excitation/">chapter 9</a></td>
+<td>603 bytes</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/files/azobenzene_ts_irc.slapaf.h5"><code>azobenzene_ts_irc.slapaf.h5</code></a></td>
+<td>Intrinsic reaction coordinate from the transition state, both legs: the trans side down to CNNC -177.5 degrees, the cis side only to -6.0 degrees (it stops before the cis minimum)</td>
+<td>OpenMolcas SLAPAF, IRC with 4 processes and MaxStep 0.15 (campaign run T08r13); a one-process rerun gave the same path</td>
+<td><a href="../case-study/chapter-10-the-thermal-way-back/">chapter 10</a></td>
+<td>3.2 MB</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/files/azobenzene_ts_irc.irc.molden"><code>azobenzene_ts_irc.irc.molden</code></a></td>
+<td>The IRC of <code>azobenzene_ts_irc.slapaf.h5</code> as a Molden file (the path points of both legs)</td>
+<td>OpenMolcas SLAPAF, IRC (campaign run T08r13)</td>
+<td><a href="../case-study/chapter-10-the-thermal-way-back/">chapter 10</a></td>
+<td>44.7 kB</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/files/azobenzene_trans_s1_mep.slapaf.h5"><code>azobenzene_trans_s1_mep.slapaf.h5</code></a></td>
+<td>S1 minimum-energy path of trans-azobenzene from the Franck-Condon point to the S1 minimum (3 path points; the end point agrees with the S1 minimum <code>azobenzene_trans_s1_min.xyz</code>)</td>
+<td>OpenMolcas SLAPAF, MEP with step 0.08, MaxStep 0.15, NMEP 10 (campaign run T09za); the smaller step 0.04 and the larger step 0.2 did not give a usable path</td>
+<td><a href="../case-study/chapter-08-following-optimizations/">chapter 8</a>, <a href="../case-study/chapter-11-the-photochemical-funnel/">chapter 11</a></td>
+<td>813.9 kB</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/files/azobenzene_trans_s1_mep.mep.molden"><code>azobenzene_trans_s1_mep.mep.molden</code></a></td>
+<td>The S1 path of <code>azobenzene_trans_s1_mep.slapaf.h5</code> as a Molden file (the Franck-Condon point and the 3 path points)</td>
+<td>OpenMolcas SLAPAF, MEP (campaign run T09za)</td>
+<td><a href="../case-study/chapter-08-following-optimizations/">chapter 8</a></td>
+<td>9.5 kB</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/files/azobenzene_trans_s1_mep.geo.molden"><code>azobenzene_trans_s1_mep.geo.molden</code></a></td>
+<td>Every SLAPAF cycle of the S1 path calculation (42 geometries) as a Molden file</td>
+<td>OpenMolcas SLAPAF, MEP (campaign run T09za)</td>
+<td><a href="../case-study/chapter-08-following-optimizations/">chapter 8</a></td>
+<td>101.0 kB</td>
+<td>present</td>
+</tr>
+<tr>
+<td><a href="../data/files/azobenzene_trans_s1_mep_end.xyz"><code>azobenzene_trans_s1_mep_end.xyz</code></a></td>
+<td>End point of the S1 path: the geometry of the last SLAPAF cycle (cycle 42), in angstrom</td>
+<td>Written in the workshop from the last geometry of <code>azobenzene_trans_s1_mep.slapaf.h5</code> (bohr converted to angstrom)</td>
+<td><a href="../case-study/chapter-08-following-optimizations/">chapter 8</a></td>
+<td>1.2 kB</td>
 <td>present</td>
 </tr>
 </tbody>

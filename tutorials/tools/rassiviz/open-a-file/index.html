@@ -850,7 +850,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -885,7 +885,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -920,7 +920,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -955,7 +955,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -990,7 +990,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1701,7 +1701,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -1946,7 +1946,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -2160,7 +2160,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -3123,7 +3123,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -4128,6 +4128,8 @@
       
         
       
+        
+      
     
     
     
@@ -4666,6 +4668,41 @@
   
   
     <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../geodiff/relaxed-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Constraints for a relaxed scan
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -6934,7 +6971,7 @@ file at a time.</p>
 <li>Look at the file bar along the bottom of the page. It shows the name of the file and, in its right part, the
    kind of file: <em>OpenMolcas HDF5 (RASSI)</em>. A long name is shortened in the middle so that its ending stays visible;
    point at it, or tap it, to see the whole name.</li>
-<li>The molecule appears in the view. The right panel lists the states, and the button <strong>Spectrum</strong> is on.</li>
+<li>The molecule appears in the view. The right panel lists the states, and the button <strong>Spectrum</strong> can be pressed.</li>
 <li>For a file that has the transition densities, RassiViz starts to compute the density of the first transition by
    itself. The percentage in the toolbar shows the progress. See <a href="../electron-density/">Electron density</a>.</li>
 </ol>
@@ -6944,7 +6981,7 @@ file at a time.</p>
 <p class="admonition-title">A file that holds no states</p>
 <p>An SCF, RASSCF or SLAPAF file is opened for its geometry. The molecule is drawn, a message over the view and the
 status text say <em>Showing the geometry only</em> and name the kind of file, the table of states reads <em>No TDM data.</em>
-and <strong>Spectrum</strong> stays off. The file bar names the kind, for example <em>OpenMolcas HDF5 (RASSCF)</em>.</p>
+and <strong>Spectrum</strong> is greyed out and cannot be pressed. The file bar names the kind, for example <em>OpenMolcas HDF5 (RASSCF)</em>.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">A file that is not usable</p>
@@ -6952,7 +6989,7 @@ and <strong>Spectrum</strong> stays off. The file bar names the kind, for exampl
 starts with a cross and says why, for example <em>This file contains no state-interaction data, so RassiViz cannot
 display it</em>. The molecule that was on show before is gone: opening a file, even one that fails, clears the
 previous one first. The right panel is not redrawn, though: <strong>Molecule Info</strong>, the table of states and the list
-of transitions keep what the earlier file showed, and <strong>Spectrum</strong> stays on. Open a good file to start again.</p>
+of transitions keep what the earlier file showed, and <strong>Spectrum</strong> stays as it was (it can still be pressed if the earlier file had states). Open a good file to start again.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Only .h5 and .hdf5</p>

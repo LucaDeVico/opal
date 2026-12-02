@@ -29,7 +29,7 @@ Put the input and the `.xyz` files it names in one folder, go to that folder and
 | `azobenzene_trans_scf.h5` | files | Orbitals of the SCF step on the trans start structure (azobenzene_trans_start.xyz), for choosing the active space | 4.6 MB | chapter-06 |
 | `azobenzene_trans_ras_9_0_7.input` | inputs | First RAS step (9/0/7 orbitals, 2 holes, 2 electrons), run on the trans start structure; it reads the SCF orbitals and the structure under the names they had when it was run, not the names of this folder | 492 bytes | chapter-06 |
 | `azobenzene_trans_ras_9_0_7.h5` | files | Result of the first RAS step on the trans start structure, for reordering the active orbitals by occupation | 5.1 MB | chapter-06 |
-| `azobenzene_trans_ras_5_5_6.input` | inputs | Second RAS step (5/5/6 orbitals, 2 holes, 2 electrons, 5 roots) followed by RASSI and RMS-CASPT2, run at the trans ground-state minimum (azobenzene_trans_s0_min.xyz); it reads its structure and starting orbitals under the names they had when it was run, not the names of this folder | 441 bytes | chapter-06, chapter-07 |
+| `azobenzene_trans_ras_5_5_6.input` | inputs | Second RAS step (5/5/6 orbitals, 2 holes, 2 electrons, 5 roots) followed by RASSI and RMS-CASPT2, run at the trans ground-state minimum (azobenzene_trans_s0_min.xyz); it reads its structure under the name it had when it was run (s0_min.xyz, not the name in this folder), and its starting orbitals from azobenzene_trans_ras_9_0_7.h5 of this folder | 451 bytes | chapter-06, chapter-07 |
 | `azobenzene_trans_ras_5_5_6.h5` | files | Result of the second RAS step, at the trans ground-state minimum | 6.0 MB | chapter-06 |
 | `azobenzene_trans_rassi.h5` | files | RASSI file of the five states at the trans ground-state minimum, for transition densities and the spectrum (21 MB, the largest file of the set) | 20.2 MB | chapter-07 |
 | `azobenzene_trans_s0_opt.slapaf.h5` | files | Optimization of the trans ground-state minimum, started from the trans start structure | 285.7 kB | chapter-08 |
@@ -42,9 +42,22 @@ Put the input and the `.xyz` files it names in one folder, go to that folder and
 | `azobenzene_trans_s1_min.xyz` | files | trans excited-state minimum | 1.0 kB | chapter-09 |
 | `azobenzene_cis_s0_min.xyz` | files | cis ground-state structure from the optimization (no Hessian was computed, so it is not established that it is a minimum) | 1.0 kB | chapter-09 |
 | `azobenzene_ts_guess.xyz` | files | Starting guess for the cis to trans transition-state search | 1.0 kB | chapter-10 |
-| `azobenzene_ts_search.slapaf.h5` | files | Transition-state search (the search only; it holds no IRC) | 268.6 kB | chapter-10 |
+| `azobenzene_ts_search.slapaf.h5` | files | Transition-state search (the search only; it holds no IRC) | 268.6 kB | chapter-09, chapter-10 |
 | `azobenzene_ts_freq.molden` | files | Frequencies at the transition state (the imaginary mode) | 113.8 kB | chapter-10 |
 | `azobenzene_ci_search.slapaf.h5` | files | Search for the S1/S0 conical intersection | 525.2 kB | chapter-11 |
+| `azobenzene_scan_constraints.txt` | inputs | The &GATEWAY constraints of the five points of the relaxed scan between the trans and cis azobenzene minima, as GeoDiff v0.89 wrote them, copied unchanged | 1.5 kB | chapter-09 |
+| `azobenzene_scan_p1.xyz` | files | Point 1 of the relaxed scan: the geometry of the last SLAPAF cycle of the constrained optimization | 1.0 kB | chapter-09 |
+| `azobenzene_scan_p2.xyz` | files | Point 2 of the relaxed scan: the geometry of the last SLAPAF cycle of the constrained optimization | 1.0 kB | chapter-09 |
+| `azobenzene_scan_p3.xyz` | files | Point 3 of the relaxed scan: the geometry of the last SLAPAF cycle of the constrained optimization | 1.0 kB | chapter-09 |
+| `azobenzene_scan_p4.xyz` | files | Point 4 of the relaxed scan: the geometry of the last SLAPAF cycle of the constrained optimization | 1.0 kB | chapter-09 |
+| `azobenzene_scan_p5.xyz` | files | Point 5 of the relaxed scan: the geometry of the last SLAPAF cycle of the constrained optimization | 1.0 kB | chapter-09 |
+| `azobenzene_scan_energies.csv` | files | Energy table of the five points of the relaxed scan | 603 bytes | chapter-09 |
+| `azobenzene_ts_irc.slapaf.h5` | files | Intrinsic reaction coordinate from the transition state, both legs: the trans side down to CNNC -177.5 degrees, the cis side only to -6.0 degrees (it stops before the cis minimum) | 3.0 MB | chapter-10 |
+| `azobenzene_ts_irc.irc.molden` | files | The IRC of azobenzene_ts_irc.slapaf.h5 as a Molden file (the path points of both legs) | 43.6 kB | chapter-10 |
+| `azobenzene_trans_s1_mep.slapaf.h5` | files | S1 minimum-energy path of trans-azobenzene from the Franck-Condon point to the S1 minimum (3 path points; the end point agrees with the S1 minimum azobenzene_trans_s1_min.xyz) | 794.9 kB | chapter-08, chapter-11 |
+| `azobenzene_trans_s1_mep.mep.molden` | files | The S1 path of azobenzene_trans_s1_mep.slapaf.h5 as a Molden file (the Franck-Condon point and the 3 path points) | 9.3 kB | chapter-08 |
+| `azobenzene_trans_s1_mep.geo.molden` | files | Every SLAPAF cycle of the S1 path calculation (42 geometries) as a Molden file | 98.7 kB | chapter-08 |
+| `azobenzene_trans_s1_mep_end.xyz` | files | End point of the S1 path: the geometry of the last SLAPAF cycle (cycle 42), in angstrom | 1.2 kB | chapter-08 |
 
 ## Licence
 

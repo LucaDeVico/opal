@@ -965,7 +965,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1000,7 +1000,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1035,7 +1035,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1070,7 +1070,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1105,7 +1105,7 @@
     
   
   
-    <span class="md-status md-status--stub" title="Stub: headings only, not yet written">
+    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
     </span>
   
 
@@ -1811,7 +1811,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -2056,7 +2056,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -2270,7 +2270,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -3233,7 +3233,7 @@
     
   
   
-    <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -4137,6 +4137,8 @@
       
         
       
+        
+      
     
     
     
@@ -4675,6 +4677,41 @@
   
   
     <span class="md-status md-status--draft" title="Draft: written from the code, steps not yet checked in the tool">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/geodiff/relaxed-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Constraints for a relaxed scan
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--checked" title="Checked: the steps were followed in the tool, not yet reviewed">
     </span>
   
 
@@ -6998,8 +7035,9 @@ sit.</p>
 <li><code>azobenzene_trans_ras_5_5_6.input</code>: second RAS step (5/&#8538; orbitals, 2 holes, 2 electrons, 5 roots), run at the trans ground-state minimum. <em>Present; see <a href="../../example-files/">Example files</a>.</em></li>
 <li><code>azobenzene_trans_ras_5_5_6.h5</code>: result of the second RAS step. <em>Present; see <a href="../../example-files/">Example files</a>.</em></li>
 </ul>
-<p>The second input reads its starting orbitals from the result of its own first step, at the ground-state minimum, and that file is not among
-the example files. The result of the first step that you reorder here is at the start structure, so the block OrbViz writes for it
+<p>The input as it stands in the example files reads its starting orbitals from <code>azobenzene_trans_ras_9_0_7.h5</code>, the result of the first step that you
+reorder here, at the start structure. The calculation behind the other files of this chapter started from the result of a first step at the
+ground-state minimum, which is not among the example files, so the block OrbViz writes for the 9/0/7 file
 may differ from the 4 pairs of the second input.</p>
 
 
